@@ -1,0 +1,34 @@
+/*-- scss:rules --*/
+
+/* Responsive tweaks for all device sizes */
+
+/* Tighten callout padding on mobile */
+@media (max-width: 768px) {
+  .callout { margin: 0.75rem 0; padding: 0.75rem; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.25rem; }
+  .quarto-title { padding: 1rem 0; }
+  pre.sourceCode { font-size: 0.78rem; }
+}
+
+/* Ensure figures never overflow on small screens */
+img, figure { max-width: 100%; height: auto; }
+
+/* Chapter opener feel */
+.chapter > h1:first-of-type {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+/* Slightly warmer link color for readability */
+a { color: #3d7dd8; }
+a:visited { color: #5a6ab0; }
+
+/* Code fold button — subtle but clear */
+.code-fold-btn { font-size: 0.8rem; opacity: 0.75; }
+.code-fold-btn:hover { opacity: 1; }
+
+/* Better table rendering on mobile */
+table { display: block; overflow-x: auto; }
+
+/* PDF: suppress code blocks via profile override */

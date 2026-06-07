@@ -1,0 +1,69 @@
+project:
+  type: book
+  output-dir: docs
+
+book:
+  title: "In Search of the Optimum"
+  subtitle: "A History of Mathematical Optimization from Fermat to Karmarkar"
+  author: "Troy Altus"
+  date: "2026"
+  repo-url: https://github.com/altustd/optimization-history
+  chapters:
+    - preface.qmd
+    - index.qmd
+    - 02-brachistochrone.qmd
+    - 03-lagrange.qmd
+    - 04-steepest-descent.qmd
+    - 05-simplex.qmd
+    - 06-kantorovich.qmd
+    - 07-kkt.qmd
+    - 08-interior-revolution.qmd
+    - 09-modern-toolbox.qmd
+    - 10-machines-optimize.qmd
+    - references.qmd
+  appendices:
+    - appendix-a-code.qmd
+
+format:
+  html:
+    theme: [cosmo, custom.css]
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    number-sections: true
+    fig-align: center
+    code-fold: true
+    code-summary: "Show Python"
+    code-tools: true
+    smooth-scroll: true
+    link-external-newwindow: true
+    grid:
+      sidebar-width: 260px
+      body-width: 780px
+      margin-width: 200px
+  pdf:
+    pdf-engine: latexmk
+    pdf-engine-opts:
+      - -lualatex
+    documentclass: book
+    classoption: [letterpaper, 11pt]
+    geometry:
+      - top=1in
+      - bottom=1in
+      - left=1.25in
+      - right=1in
+    number-sections: true
+    colorlinks: true
+    toc: true
+    toc-depth: 2
+    echo: false
+    code-block-bg: false
+
+jupyter: optimization-history
+
+execute:
+  warning: false
+  message: false
+  echo: true
+
+bibliography: references.bib

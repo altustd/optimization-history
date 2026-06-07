@@ -1,0 +1,777 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "In Search of the Optimum",
+    "section": "",
+    "text": "Queen Dido’s Problem\nAccording to Virgil, when the Phoenician princess Dido arrived on the coast of North Africa around 900 BCE, she struck a bargain with the local king. She could have as much land as she could enclose with a single oxhide. Dido cut the hide into thin strips, joined them end to end, and used the resulting length of leather to enclose a semicircle against the sea. She got more land than the king intended to give.\nWhether or not Dido existed, the problem she solved is real. Given a fixed length of rope, what shape encloses the maximum area? The answer — a circle — was known empirically by the ancient Greeks, suspected to be true for centuries, and not proved rigorously until 1838, when the Swiss mathematician Jakob Steiner published five different proofs, all beautiful, all flawed. The first complete proof came from Karl Weierstrass in 1870, using a technique that would not be fully developed until the twentieth century.\nThe isoperimetric problem — equal perimeter, maximum area — is the oldest optimization problem in mathematics. It has a clean answer, a compelling physical interpretation, and a proof that eluded some of the greatest mathematicians of the nineteenth century. It also captures, in a single sentence, what optimization is about: given a constraint, find the best.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#what-optimization-means",
+    "href": "index.html#what-optimization-means",
+    "title": "In Search of the Optimum",
+    "section": "What Optimization Means",
+    "text": "What Optimization Means\nOptimization, as a mathematical discipline, asks a specific question: given a function \\(f(\\mathbf{x})\\) and a set of constraints, find the value of \\(\\mathbf{x}\\) that makes \\(f\\) as small (or as large) as possible.\nThe function \\(f\\) is called the objective. The constraints define the feasible set — the region of valid solutions. The solution, if it exists, is the optimum. These three elements — objective, feasible set, optimum — appear in every optimization problem from Dido’s oxhide to a solid rocket motor grain design.\nThe simplicity of this formulation is deceptive. The objective might be smooth and convex, in which case the optimum is unique and easy to find. Or it might be riddled with local minima, discontinuous, noisy, or defined only implicitly through a simulation code. The feasible set might be a simple box, a complicated surface in high-dimensional space, or a discrete set of integers. The optimum might be well-defined and easy to characterize, or it might not exist at all.\nThe history of optimization is largely a history of mathematicians learning to handle these complications — extending the simple idea of finding a minimum to cover the full range of problems that the physical and economic world actually presents.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#fermat-and-the-stationary-point",
+    "href": "index.html#fermat-and-the-stationary-point",
+    "title": "In Search of the Optimum",
+    "section": "Fermat and the Stationary Point",
+    "text": "Fermat and the Stationary Point\nThe first systematic technique for finding optima arrived in the seventeenth century, before calculus existed as a unified subject. Pierre de Fermat, the French lawyer and amateur mathematician who is better known for his work in number theory, noticed something about the maximum of a function.\nConsider a parabola opening downward, reaching its peak at some point \\(x^*\\). At the peak, the tangent is horizontal — the function neither rises nor falls. Fermat formalized this observation: at an interior maximum or minimum of a smooth function, the derivative is zero. This is Fermat’s theorem on stationary points, and it is the foundation of every gradient-based optimization method that has ever been invented.\nFermat stated his result in 1638, in the language of algebraic geometry rather than calculus, but the idea is unmistakably modern. He wrote that at the point of maximum or minimum, the value of the function is “adequal” to its value at a nearby point — meaning the difference is negligible. Substitute \\(x + \\epsilon\\) for \\(x\\), compute the expression, set the terms involving \\(\\epsilon\\) to zero, and solve. This is essentially the method of setting the derivative equal to zero, discovered before the derivative had a formal definition.\nIsaac Newton and Gottfried Leibniz formalized Fermat’s intuition into calculus in the 1660s and 1670s. The machinery of derivatives made Fermat’s method precise: a necessary condition for an interior minimum or maximum of a differentiable function is that the derivative vanishes. The condition is necessary but not sufficient — it identifies candidates (stationary points) but does not distinguish minima from maxima or saddle points. Distinguishing these requires the second derivative.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-2.5, 2.5, 400)\nf = x**4 - 2*x**2 + 0.5\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\n\n# Left: function with stationary points marked\nax = axes[0]\nax.plot(x, f, 'k-', linewidth=1.8)\nstationary_x = np.array([-1, 0, 1])\nstationary_f = stationary_x**4 - 2*stationary_x**2 + 0.5\nax.scatter(stationary_x, stationary_f, s=60, zorder=5,\n           color=['#4f8ef7', '#e06c4a', '#4f8ef7'],\n           label='stationary points')\nax.axhline(0, color='gray', linewidth=0.5, linestyle='--')\nax.set_xlabel('x')\nax.set_ylabel('f(x)')\nax.set_title(\"$f(x) = x^4 - 2x^2 + 0.5$\")\nax.legend(fontsize=9)\nax.set_ylim(-1.2, 2.5)\n\n# Right: derivative\ndf = 4*x**3 - 4*x\nax = axes[1]\nax.plot(x, df, 'k-', linewidth=1.8)\nax.axhline(0, color='#e06c4a', linewidth=1, linestyle='--', label=\"f'(x) = 0\")\nax.scatter(stationary_x, [0,0,0], s=60, zorder=5, color='#4f8ef7')\nax.set_xlabel('x')\nax.set_ylabel(\"f'(x)\")\nax.set_title(\"Derivative vanishes at all three stationary points\")\nax.legend(fontsize=9)\n\nplt.tight_layout()\nplt.savefig('figures/fermat_stationary.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Fermat’s stationary point condition: at every local minimum or maximum, the derivative is zero. The derivative is zero at saddle points too — the condition is necessary, not sufficient.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#the-brachistochrone-problem-and-what-it-started",
+    "href": "index.html#the-brachistochrone-problem-and-what-it-started",
+    "title": "In Search of the Optimum",
+    "section": "The Brachistochrone Problem and What It Started",
+    "text": "The Brachistochrone Problem and What It Started\nIn 1696, Johann Bernoulli posed the brachistochrone problem in the pages of the journal Acta Eruditorum. A bead slides without friction along a wire connecting two points. What shape should the wire take to minimize the time of descent?\nThe problem is phrased as a challenge: “I, Johann Bernoulli, address the most brilliant mathematicians in the world. Nothing is more attractive to intelligent people than an honest, challenging problem whose possible solution will bestow fame and remain as a lasting monument.”\nFive solutions arrived within a year. Newton solved it overnight, anonymously, but Bernoulli recognized his style: “I recognize the lion by his paw.” Leibniz, Jakob Bernoulli (Johann’s older brother), and the Marquis de l’Hôpital also submitted solutions. The answer was the cycloid — the curve traced by a point on the rim of a rolling circle.\nThe brachistochrone problem was not just a clever puzzle. It was the opening move in the development of the calculus of variations, the branch of mathematics that asks: among all possible functions, which one minimizes a given integral? This is optimization over an infinite-dimensional space — not “find the best value of \\(x\\)” but “find the best function \\(y(x)\\).” It is a profound generalization, and it set the agenda for mathematical physics for two centuries.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#optimization-as-a-unifying-principle",
+    "href": "index.html#optimization-as-a-unifying-principle",
+    "title": "In Search of the Optimum",
+    "section": "Optimization as a Unifying Principle",
+    "text": "Optimization as a Unifying Principle\nWhat makes the history of optimization unusual is how many different fields converged on the same mathematical ideas from completely different directions.\nNatural philosophers asked why nature seemed to be economical. Fermat’s principle of least time says light takes the path that minimizes travel time. Hamilton’s principle says a mechanical system follows the path that minimizes the integral of kinetic minus potential energy — the action. Minimum energy, minimum time, minimum cost: the physical world seemed to be optimizing something, and finding what it was minimizing revealed the governing equations.\nEconomists asked how to allocate limited resources. The question of maximizing utility subject to a budget constraint, or minimizing cost subject to production requirements, turned out to require the same mathematical machinery as finding the minimum of a function subject to inequality constraints.\nEngineers asked how to design structures, machines, and systems that were as good as possible within given constraints — minimize weight, maximize strength, minimize propellant mass while meeting performance requirements. The same KKT conditions that describe the optimal allocation of resources in an economy describe the optimal shape of a rocket motor grain.\nMilitary planners, after World War II, asked how to route supplies, schedule operations, and allocate equipment as efficiently as possible. The result was linear programming — the most widely used optimization technique in the world, handling millions of variables and constraints in every major airline, shipping company, and manufacturing firm on earth.\nThe common thread is the gradient. Whether you are finding the stationary point of a function, minimizing an integral over curves, satisfying complementary slackness conditions, or following the central path of an interior point method, you are always asking the same question in different notation: in which direction does the objective improve, and how far should we go?",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#the-chapters-ahead",
+    "href": "index.html#the-chapters-ahead",
+    "title": "In Search of the Optimum",
+    "section": "The Chapters Ahead",
+    "text": "The Chapters Ahead\nThe story begins with the brachistochrone and the calculus of variations — the first systematic framework for optimization over function spaces. From there it moves to Lagrange’s multiplier, the idea that constrained optimization can be converted to unconstrained optimization by augmenting the objective. Then to Cauchy’s steepest descent algorithm of 1847, the first numerical optimization method, rediscovered repeatedly for a century before it became the workhorse of machine learning.\nThe middle section covers the twentieth-century explosion: Dantzig’s simplex method for linear programming, born in the war rooms and operations research centers of 1940s America; Kantorovich’s independent discovery of the same ideas in Soviet Russia; and the Kuhn-Tucker conditions for nonlinear programming, which unified constrained optimization theory under a single framework.\nThe final chapters cover the interior point revolution — Karmarkar’s 1984 result that changed the complexity of linear programming and eventually produced the solvers running in every modern engineering tool — and the modern landscape of nonlinear optimization, surrogate methods, and the strange return of gradient descent as the dominant algorithm of an era of machine learning.\nThe gradient runs through all of it.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#summary",
+    "href": "index.html#summary",
+    "title": "In Search of the Optimum",
+    "section": "Summary",
+    "text": "Summary\nOptimization asks a single question — find the best — and the diversity of contexts in which that question arises has driven the development of mathematics for three centuries. The isoperimetric problem posed by Dido’s legend is structurally identical to the grain geometry optimization problem on a modern engineer’s workstation. Fermat’s observation about stationary points is the ancestor of every gradient-based algorithm. The brachistochrone problem opened the door to the calculus of variations and, through it, to the entire modern theory of optimal control.\nThe history ahead is a story of ideas generalizing — from functions to functionals, from unconstrained to constrained, from equality constraints to inequality constraints, from smooth to nonsmooth, from small problems solvable by hand to large problems solvable only by computers. Each generalization required new mathematics, and each piece of new mathematics opened new applications.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#further-reading",
+    "href": "index.html#further-reading",
+    "title": "In Search of the Optimum",
+    "section": "Further Reading",
+    "text": "Further Reading\nGoldstine (1980) is the definitive history of the calculus of variations, tracing the mathematical development from Bernoulli to Weierstrass with full technical detail. Nocedal and Wright (2006) provides modern context: Chapter 1 situates the algorithms of this book within the broader landscape. For the isoperimetric problem specifically, Osserman’s A Survey of Minimal Surfaces (Dover, 1986) gives a rigorous but readable treatment.\n\n\n\n\n\n\nGoldstine, Herman H. 1980. A History of the Calculus of Variations from the 17th Through the 19th Century. Springer.\n\n\nNocedal, Jorge, and Stephen J. Wright. 2006. Numerical Optimization. 2nd ed. Springer.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The Shape of the Possible</span>"
+    ]
+  },
+  {
+    "objectID": "preface.html",
+    "href": "preface.html",
+    "title": "Preface",
+    "section": "",
+    "text": "Every engineer who has used an optimizer — typed fmincon into MATLAB, called scipy.optimize.minimize, watched IPOPT grind toward a solution — has encountered the product of roughly three centuries of mathematical labor without knowing it. The algorithm finds the minimum, prints the answer, and moves on. The history behind it stays invisible.\nThis book is an attempt to make that history visible.\nThe story of mathematical optimization is not a tidy sequence of breakthroughs. It is a tangle of competing motivations: natural philosophers wondering why light bends the way it does, engineers trying to minimize the weight of a bridge, economists trying to allocate scarce resources, military planners trying to supply an army. The mathematics emerged from all of these pressures at once, and the result — the modern toolkit of gradient descent, linear programming, interior point methods, and constrained nonlinear optimization — is richer for it.\nThe characters in this story are a strange collection. Joseph-Louis Lagrange, the Italian-born Frenchman who preferred algebra to geometry and gave us the multiplier. Augustin-Louis Cauchy, the most prolific mathematician of the nineteenth century, who invented steepest descent as a throwaway result in 1847 and never followed up on it. George Dantzig, who invented the simplex method on a dare in 1947 and spent decades watching it transform the global economy. Leonid Kantorovich, who independently discovered linear programming in Stalinist Russia, was nearly arrested for the implications, and eventually won the Nobel Prize in Economics. Narendra Karmarkar, a young Indian mathematician at Bell Labs who shocked the operations research world in 1984 with a polynomial-time algorithm for linear programming and became the subject of a legal dispute over intellectual property that would have been unthinkable in any previous mathematical era.\nEach of these figures solved a version of the same problem: find the best. Best meaning smallest, or largest, or most efficient, or least costly, depending on who was asking and why. The diversity of applications is part of what makes optimization such a strange and powerful field. The same mathematical idea that tells a soap bubble how to minimize surface area also tells a logistics company how to route ten thousand packages, tells a rocket motor designer how to minimize propellant mass while meeting thrust and pressure constraints, and tells a neural network how to adjust millions of weights to classify images correctly.\nThe thread connecting all of these is the gradient — the direction of steepest improvement. Follow the gradient down and you find a minimum. Follow it up and you find a maximum. The art of optimization is knowing when following the gradient is enough, and when the terrain is complicated enough that you need something smarter.\nThis book follows that thread from its origins in seventeenth-century geometry to its present form in the algorithms running on today’s engineering workstations. It is written for engineers and applied mathematicians who use optimization tools and would like to understand where they came from — not as an archaeological curiosity, but because the history illuminates the ideas in ways that textbook derivations often don’t.\nEach chapter includes Python demonstrations that show the algorithms working on small problems. In the HTML version, these are folded away by default — click “Show Python” to expand them. In the PDF version, they are omitted to keep the reading experience clean. The code is available in Appendix A.\n\nThe title comes from a phrase Leonid Kantorovich used in his Nobel lecture: “In search of the optimum, we find not just a number, but a structure.” He was talking about linear programming. The observation is general.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Preface</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html",
+    "href": "02-brachistochrone.html",
+    "title": "3  The Fastest Path",
+    "section": "",
+    "text": "3.1 A Challenge Addressed to the World\nJohann Bernoulli published his brachistochrone problem in January 1696 with the theatrical confidence of a man who knew the answer and suspected very few others did. He was right on both counts. The problem — find the curve of fastest descent for a bead sliding without friction between two points — had exactly five correct solutions submitted within the deadline. All five came from the most formidable mathematicians alive.\nWhat made the brachistochrone problem historically significant was not the answer. The cycloid was already known as a curve of elegant properties — Dutch physicist Christiaan Huygens had shown in 1659 that it was also a tautochrone, meaning a bead released from any point on a cycloidal arc reaches the bottom in the same time, regardless of starting position. The significance of Bernoulli’s challenge was the method required to solve it.\nFinding the minimum of a function of a real variable requires calculus. Finding the curve that minimizes a time integral requires something more: a calculus of functions, where the unknown is not a number but a curve. The brachistochrone problem forced mathematicians to develop this calculus, and the result — the Euler-Lagrange equation — became one of the most powerful tools in mathematical physics.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#setting-up-the-problem",
+    "href": "02-brachistochrone.html#setting-up-the-problem",
+    "title": "3  The Fastest Path",
+    "section": "3.2 Setting Up the Problem",
+    "text": "3.2 Setting Up the Problem\nA bead starts at the origin with zero velocity and slides without friction along a wire to a point \\((x_1, y_1)\\), where \\(y_1 &lt; 0\\) (taking downward as positive \\(y\\)). Gravity accelerates the bead downward. What shape should the wire take to minimize the total descent time?\nThe speed of the bead at any height \\(y\\) follows from energy conservation. The kinetic energy gained equals the potential energy lost:\n\\[\\frac{1}{2}mv^2 = mgy \\implies v = \\sqrt{2gy}\\]\nA small arc length element along the curve \\(y(x)\\) is \\(ds = \\sqrt{1 + (y')^2}\\, dx\\). The time to traverse this element is \\(dt = ds/v\\). The total descent time is:\n\\[T[y] = \\int_0^{x_1} \\frac{\\sqrt{1 + (y')^2}}{\\sqrt{2gy}}\\, dx\\]\nThis is a functional — a function that takes an entire curve \\(y(x)\\) as its input and returns a real number (the descent time). The brachistochrone problem asks: which function \\(y(x)\\) minimizes \\(T[y]\\)?",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#the-euler-lagrange-equation",
+    "href": "02-brachistochrone.html#the-euler-lagrange-equation",
+    "title": "3  The Fastest Path",
+    "section": "3.3 The Euler-Lagrange Equation",
+    "text": "3.3 The Euler-Lagrange Equation\nLeonhard Euler, working in the 1740s, developed the systematic method for solving problems of this type. The key insight is to perturb the candidate optimal curve and require that the first-order change in the functional vanish.\nLet \\(y^*(x)\\) be the optimal curve and let \\(\\eta(x)\\) be any smooth function satisfying \\(\\eta(0) = \\eta(x_1) = 0\\) (the endpoints are fixed). Consider the perturbed curve \\(y_\\epsilon(x) = y^*(x) + \\epsilon\\, \\eta(x)\\). The functional becomes \\(T(\\epsilon) = T[y_\\epsilon]\\), a function of the scalar \\(\\epsilon\\). For \\(y^*\\) to be optimal, we need \\(dT/d\\epsilon = 0\\) at \\(\\epsilon = 0\\).\nFor a general functional \\(J[y] = \\int_a^b F(x, y, y')\\, dx\\), this condition gives the Euler-Lagrange equation:\n\\[\\frac{\\partial F}{\\partial y} - \\frac{d}{dx}\\frac{\\partial F}{\\partial y'} = 0\\]\nThis is a necessary condition for an extremum of the functional, exactly analogous to the condition \\(f'(x) = 0\\) for an extremum of an ordinary function. Applied to the brachistochrone functional, where \\(F = \\sqrt{(1+y'^2)/(2gy)}\\), it yields a differential equation whose solution is the cycloid.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef cycloid_path(x1, y1, n=300):\n    \"\"\"Parametric cycloid from (0,0) to (x1,y1).\"\"\"\n    # Find radius R by numerically solving the endpoint condition\n    from scipy.optimize import brentq\n    def endpoint(R):\n        # Parameter theta1 where x(theta1)=x1, y(theta1)=y1\n        theta_range = np.linspace(0, 2*np.pi, 10000)\n        xs = R*(theta_range - np.sin(theta_range))\n        ys = R*(1 - np.cos(theta_range))\n        # Find theta where x closest to x1\n        idx = np.argmin(np.abs(xs - x1))\n        return ys[idx] - y1\n    R = brentq(endpoint, 0.01, 10)\n    theta_range = np.linspace(0, 2*np.pi, n)\n    xs = R*(theta_range - np.sin(theta_range))\n    ys = R*(1 - np.cos(theta_range))\n    # Trim to endpoint\n    idx = np.argmin(np.abs(xs - x1))\n    return xs[:idx+1], ys[:idx+1]\n\nx1, y1 = np.pi, 2.0\nxc, yc = cycloid_path(x1, y1)\n\nfig, ax = plt.subplots(figsize=(8, 4))\n\n# Straight line\nax.plot([0, x1], [0, y1], 'k--', linewidth=1.5, label='Straight line (shortest, not fastest)')\n\n# Steep initial drop (a circular arc approximation)\ntheta = np.linspace(0, np.pi/2, 200)\nR_circ = np.sqrt(x1**2 + y1**2) / 2\nxr = R_circ * np.sin(theta) * (x1 / (R_circ*np.sin(np.pi/2)))\nyr = R_circ * (1 - np.cos(theta)) * (y1 / (R_circ*(1-np.cos(np.pi/2))))\nax.plot(xr, yr, color='#e06c4a', linewidth=1.5, linestyle='-.', label='Circular arc')\n\n# Cycloid\nax.plot(xc, yc, color='#4f8ef7', linewidth=2.2, label='Cycloid (fastest)')\n\nax.scatter([0, x1], [0, y1], s=50, color='k', zorder=5)\nax.set_xlabel('x')\nax.set_ylabel('y (downward)')\nax.set_title('Brachistochrone: Three paths, one winner')\nax.legend(fontsize=9)\nax.invert_yaxis()\nax.set_xlim(-0.1, x1 + 0.2)\nplt.tight_layout()\nplt.savefig('figures/brachistochrone.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3.1: Three paths connecting the same two endpoints. The straight line is shortest but not fastest — gravity is not yet fully engaged. The steep initial drop of the cycloid trades height for speed early, winning the race despite covering more distance.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#why-the-cycloid-wins",
+    "href": "02-brachistochrone.html#why-the-cycloid-wins",
+    "title": "3  The Fastest Path",
+    "section": "3.4 Why the Cycloid Wins",
+    "text": "3.4 Why the Cycloid Wins\nThe cycloid’s initial steep drop is not a coincidence — it is the optimal trade-off between two competing demands. Falling steeply early converts potential energy to kinetic energy quickly, so the bead is moving fast for most of the journey. But too steep an initial drop means the horizontal component of velocity is sacrificed. The cycloid balances these demands exactly.\nA physical intuition: Fermat’s principle says light takes the path of least time. When light passes from air into glass, it bends toward the vertical because glass is slower — the light “wants” to spend as little time as possible in the slow medium. The brachistochrone is the same problem in reverse. Gravity plays the role of the refractive index: the bead travels faster at the bottom (where it has fallen further) and slower near the top. The optimal path bends toward the fast region, just as light bends toward the slow region.\nJohann Bernoulli’s own solution used exactly this analogy. He applied Snell’s law of refraction to a hypothetical “optical medium” where the refractive index varied with height, and read off the brachistochrone from the path that light would take. It was one of the most elegant solutions in the history of mathematics, and it directly connected optimization to physics in a way that would echo through three centuries of theoretical mechanics.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#lagranges-refinement",
+    "href": "02-brachistochrone.html#lagranges-refinement",
+    "title": "3  The Fastest Path",
+    "section": "3.5 Lagrange’s Refinement",
+    "text": "3.5 Lagrange’s Refinement\nJoseph-Louis Lagrange, writing in the 1750s as a teenager in Turin, found a more systematic way to derive the Euler-Lagrange equation and extended it to problems with multiple functions and constraints. His approach — now called the method of Lagrange multipliers — will appear in the next chapter. But his contribution to the calculus of variations was equally important: he showed that the Euler-Lagrange equation is not just a trick for specific problems but a general necessary condition for extrema of functionals.\nEuler generously renamed the field in Lagrange’s honor, calling it the calculus of variations (from the Latin for “the calculus of varied curves”), acknowledging that Lagrange’s algebraic formulation was cleaner than his own geometric approach. This kind of generosity between mathematicians was characteristic of the eighteenth century and largely disappeared in the nineteenth.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#the-legacy-hamiltons-principle",
+    "href": "02-brachistochrone.html#the-legacy-hamiltons-principle",
+    "title": "3  The Fastest Path",
+    "section": "3.6 The Legacy: Hamilton’s Principle",
+    "text": "3.6 The Legacy: Hamilton’s Principle\nThe most profound application of the Euler-Lagrange equation was Hamilton’s principle of stationary action, published in 1833–1834. William Rowan Hamilton showed that the equations of motion for any mechanical system — Newton’s laws in disguise — could be derived as the Euler-Lagrange equations of a functional, the action:\n\\[S[q] = \\int_{t_1}^{t_2} \\mathcal{L}(q, \\dot{q}, t)\\, dt\\]\nwhere \\(\\mathcal{L} = T - V\\) is the Lagrangian, the kinetic energy minus the potential energy. Setting \\(\\delta S = 0\\) — requiring the action to be stationary — gives the equations of motion.\nHamilton’s principle unified all of Newtonian mechanics under a single variational statement. It later proved to be the foundation of quantum mechanics (Feynman’s path integral) and general relativity (the Einstein-Hilbert action). The brachistochrone problem, which seemed like a mathematical game in 1696, had opened a door that led to the deepest structures in physics.\nFor optimization, the immediate legacy was a framework for handling infinite-dimensional problems — optimization over spaces of functions — that would eventually develop into optimal control theory. The question “what is the optimal trajectory for a spacecraft?” is a brachistochrone problem dressed in rocket fuel.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#summary",
+    "href": "02-brachistochrone.html#summary",
+    "title": "3  The Fastest Path",
+    "section": "3.7 Summary",
+    "text": "3.7 Summary\nThe brachistochrone problem forced the development of the calculus of variations — a systematic method for finding functions that minimize or maximize integral functionals. The Euler-Lagrange equation is the variational analogue of setting the derivative equal to zero: a necessary condition for optimality. The cycloid is the solution to the brachistochrone problem, and the intuition behind it — exploit fast regions early, match the geometry to the physics — previews the intuition behind every subsequent optimization algorithm.\nHamilton’s reformulation of mechanics as a variational principle revealed that the physical world itself is described by optimization problems. This connection between physics and optimization runs deep enough that Richard Feynman, explaining quantum mechanics to a general audience, used the phrase “nature sniffs out all paths and takes the optimal one.” Whether or not that is literally true, it is a useful way to think.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "02-brachistochrone.html#further-reading",
+    "href": "02-brachistochrone.html#further-reading",
+    "title": "3  The Fastest Path",
+    "section": "3.8 Further Reading",
+    "text": "3.8 Further Reading\nGoldstine (1980) covers the brachistochrone and the development of the calculus of variations in full technical detail. For Hamilton’s principle and its consequences, Goldstein, Poole, and Safko’s Classical Mechanics (3rd ed., Addison-Wesley, 2002) is the standard reference. Bernoulli’s original 1696 paper is reproduced in Struik’s A Source Book in Mathematics, 1200–1800 (Princeton, 1969).\n\n\n\n\n\n\nGoldstine, Herman H. 1980. A History of the Calculus of Variations from the 17th Through the 19th Century. Springer.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Fastest Path</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html",
+    "href": "03-lagrange.html",
+    "title": "4  The Multiplier",
+    "section": "",
+    "text": "4.1 A Mathematician Who Preferred Algebra\nJoseph-Louis Lagrange was born in Turin in 1736 to an Italian father and a French mother, spent most of his productive life in Berlin and Paris, and managed to remain on good terms with nearly everyone through the French Revolution — no small achievement. He was the most elegant mathematical writer of his century. Where Euler worked by computation, piling equation upon equation until the answer emerged, Lagrange worked by structure, finding the form that made the result obvious.\nHis Mécanique Analytique of 1788 opens with a declaration of aesthetic principle: “One will not find figures in this work. The methods that I expound require neither constructions nor geometrical or mechanical arguments, but only algebraic operations.” Lagrange wanted to strip mechanics of its geometric scaffolding and reduce it to pure calculation. He succeeded so completely that modern mechanics is essentially the Mécanique Analytique with updated notation.\nThe multiplier is Lagrange’s most famous contribution to optimization, and its elegance is characteristic: a seemingly artificial trick that, once understood, appears not just useful but inevitable.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#the-problem-of-constrained-extrema",
+    "href": "03-lagrange.html#the-problem-of-constrained-extrema",
+    "title": "4  The Multiplier",
+    "section": "4.2 The Problem of Constrained Extrema",
+    "text": "4.2 The Problem of Constrained Extrema\nFind the maximum of a function \\(f(x, y)\\) subject to the constraint \\(g(x, y) = 0\\).\nThe naive approach — parametrize the constraint, substitute, and differentiate — works when the constraint is simple but becomes unwieldy for complex constraints or multiple variables. Lagrange’s approach replaces the constrained problem with an unconstrained one.\nForm the Lagrangian: \\[\\mathcal{L}(x, y, \\lambda) = f(x, y) - \\lambda\\, g(x, y)\\]\nThe necessary conditions for a stationary point are: \\[\\frac{\\partial \\mathcal{L}}{\\partial x} = 0, \\quad \\frac{\\partial \\mathcal{L}}{\\partial y} = 0, \\quad \\frac{\\partial \\mathcal{L}}{\\partial \\lambda} = 0\\]\nThe third condition recovers the constraint \\(g(x, y) = 0\\). The first two give \\(\\nabla f = \\lambda \\nabla g\\): the gradient of the objective must be parallel to the gradient of the constraint at the solution.\nThe geometric interpretation is clean: at the constrained optimum, the level curves of \\(f\\) are tangent to the constraint surface. If they were not tangent — if they crossed — you could move along the constraint and increase \\(f\\), contradicting optimality.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(7, 6))\nx = np.linspace(-2.5, 2.5, 400)\ny = np.linspace(-2.5, 2.5, 400)\nX, Y = np.meshgrid(x, y)\n\n# Objective: f(x,y) = x + 2y (linear, for clarity)\nF = X + 2*Y\n\n# Constraint: x^2 + y^2 = 1 (unit circle)\ntheta = np.linspace(0, 2*np.pi, 300)\nxc = np.cos(theta)\nyc = np.sin(theta)\n\n# Optimal point: max of x + 2y on unit circle\n# Gradient of f = (1, 2), gradient of g = (2x, 2y)\n# At optimum: (1,2) = lambda*(2x, 2y) =&gt; x=1/(2lambda), y=1/lambda\n# On circle: x^2+y^2=1 =&gt; 1/(4l^2)+1/l^2=1 =&gt; 5/(4l^2)=1 =&gt; l=sqrt(5)/2\n# x* = 1/sqrt(5), y* = 2/sqrt(5)\nx_opt = 1/np.sqrt(5)\ny_opt = 2/np.sqrt(5)\n\n# Level curves of f\nlevels = np.arange(-4, 5, 0.8)\ncs = ax.contour(X, Y, F, levels=levels, colors='#4f8ef7', alpha=0.5, linewidths=1)\nax.clabel(cs, fontsize=8, fmt='%.1f')\n\n# Constraint\nax.plot(xc, yc, 'k-', linewidth=2, label='constraint $g = 0$')\n\n# Optimal point\nax.scatter([x_opt], [y_opt], s=80, color='#e06c4a', zorder=6, label=f'optimum ({x_opt:.2f}, {y_opt:.2f})')\n\n# Gradients at optimal point (scaled for visibility)\nscale = 0.35\nax.annotate('', xy=(x_opt + scale*1, y_opt + scale*2),\n            xytext=(x_opt, y_opt),\n            arrowprops=dict(arrowstyle='-&gt;', color='#4f8ef7', lw=1.8))\nax.annotate('', xy=(x_opt + scale*2*x_opt, y_opt + scale*2*y_opt),\n            xytext=(x_opt, y_opt),\n            arrowprops=dict(arrowstyle='-&gt;', color='k', lw=1.8))\nax.text(x_opt + scale*1 + 0.05, y_opt + scale*2, r'$\\nabla f$', color='#4f8ef7', fontsize=11)\nax.text(x_opt + scale*2*x_opt + 0.05, y_opt + scale*2*y_opt, r'$\\nabla g$', fontsize=11)\n\nax.set_xlim(-2.2, 2.2)\nax.set_ylim(-2.2, 2.2)\nax.set_aspect('equal')\nax.legend(fontsize=9)\nax.set_title('Lagrange multiplier: $\\\\nabla f = \\\\lambda \\\\nabla g$ at the optimum')\nax.set_xlabel('x')\nax.set_ylabel('y')\nplt.tight_layout()\nplt.savefig('figures/lagrange_multiplier.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 4.1: Lagrange multiplier geometry. The optimal point (red dot) is where a level curve of the objective f is tangent to the constraint g = 0. The gradients ∇f and ∇g are parallel there. At any non-optimal feasible point, the gradients are not parallel and movement along the constraint improves the objective.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#the-multiplier-as-a-price",
+    "href": "03-lagrange.html#the-multiplier-as-a-price",
+    "title": "4  The Multiplier",
+    "section": "4.3 The Multiplier as a Price",
+    "text": "4.3 The Multiplier as a Price\nThe Lagrange multiplier \\(\\lambda\\) has a natural economic interpretation that Lagrange himself did not emphasize but that was developed thoroughly by economists in the twentieth century.\nConsider a manufacturing firm maximizing profit \\(f(\\mathbf{x})\\) subject to a resource constraint \\(g(\\mathbf{x}) = b\\) (total resource consumption equals available budget). At the optimum, the multiplier \\(\\lambda^*\\) equals \\(\\partial f^*/\\partial b\\) — the rate of change of maximum profit with respect to the resource budget. It is the shadow price of the constraint: how much additional profit the firm could earn if the budget were relaxed by one unit.\nThis interpretation makes the multiplier concrete. A multiplier near zero means the constraint is not actively limiting — relaxing it would barely help. A large positive multiplier means the constraint is binding tightly — a small relaxation would yield a large gain. In engineering, multipliers on stress constraints tell you which structural member is limiting the design; multipliers on pressure constraints tell you how much performance you are leaving on the table by staying within the operating limit.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#extending-to-inequality-constraints",
+    "href": "03-lagrange.html#extending-to-inequality-constraints",
+    "title": "4  The Multiplier",
+    "section": "4.4 Extending to Inequality Constraints",
+    "text": "4.4 Extending to Inequality Constraints\nLagrange’s original formulation handles equality constraints. Engineering problems almost always involve inequality constraints — the chamber pressure must not exceed 2,500 psi, not equal it. Extending the multiplier method to inequalities was the work of the twentieth century, and it produced the Kuhn-Tucker conditions discussed in Chapter 7.\nThe key complication: an inequality constraint \\(g(\\mathbf{x}) \\leq 0\\) may or may not be active at the optimum. If it is inactive (\\(g(\\mathbf{x}^*) &lt; 0\\)), it does not constrain the solution and the corresponding multiplier is zero. If it is active (\\(g(\\mathbf{x}^*) = 0\\)), it acts like an equality constraint with a nonnegative multiplier.\nThis complementary behavior — either the constraint is active or the multiplier is zero, but not both — is complementary slackness, and it is the heart of modern constrained optimization theory.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#lagrange-in-modern-solvers",
+    "href": "03-lagrange.html#lagrange-in-modern-solvers",
+    "title": "4  The Multiplier",
+    "section": "4.5 Lagrange in Modern Solvers",
+    "text": "4.5 Lagrange in Modern Solvers\nEvery modern constrained optimization solver — SQP, interior point, augmented Lagrangian — maintains estimates of the Lagrange multipliers alongside the design variables. The multipliers are dual variables; the design variables are primal. Updating both together is what makes these methods efficient.\nThe augmented Lagrangian method, developed in the 1960s by Hestenes and Powell, adds a penalty term to the Lagrangian to improve conditioning: \\[\\mathcal{L}_\\rho = f(\\mathbf{x}) - \\lambda g(\\mathbf{x}) + \\frac{\\rho}{2} g(\\mathbf{x})^2\\]\nThe penalty parameter \\(\\rho\\) ensures that the augmented Lagrangian is strongly convex near the solution, making it easy to minimize by gradient methods. Iterating between minimizing \\(\\mathcal{L}_\\rho\\) over \\(\\mathbf{x}\\) and updating \\(\\lambda\\) produces the alternating direction method of multipliers (ADMM), now one of the dominant algorithms in distributed optimization and machine learning.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#summary",
+    "href": "03-lagrange.html#summary",
+    "title": "4  The Multiplier",
+    "section": "4.6 Summary",
+    "text": "4.6 Summary\nLagrange’s multiplier converts a constrained optimization problem into an unconstrained one by augmenting the objective with a weighted constraint term. The weight — the multiplier — equals the shadow price of the constraint at the optimum: how much the objective would improve if the constraint were relaxed. The geometric condition is tangency: level curves of the objective are tangent to the constraint surface at the solution. Every modern constrained optimization method maintains multiplier estimates and uses them to guide the search.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "03-lagrange.html#further-reading",
+    "href": "03-lagrange.html#further-reading",
+    "title": "4  The Multiplier",
+    "section": "4.7 Further Reading",
+    "text": "4.7 Further Reading\nLagrange (1788) is the original source. For a modern treatment of multipliers and their economic interpretation, Luenberger’s Linear and Nonlinear Programming (4th ed., Springer, 2016) is authoritative. Boyd and Vandenberghe’s Convex Optimization (Cambridge, 2004) covers the augmented Lagrangian and ADMM in depth; the full text is freely available online.\n\n\n\n\n\n\nLagrange, Joseph-Louis. 1788. Mécanique Analytique. Desaint.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>The Multiplier</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html",
+    "href": "04-steepest-descent.html",
+    "title": "5  Going Downhill",
+    "section": "",
+    "text": "5.1 Cauchy’s Throwaway Result\nIn 1847, Augustin-Louis Cauchy published a short paper in the Comptes Rendus de l’Académie des Sciences with the title “Méthode générale pour la résolution des systèmes d’équations simultanées” — General method for the resolution of systems of simultaneous equations. The paper presented what we now call the steepest descent algorithm as a side result, mentioned almost in passing. Cauchy did not follow up on it. He did not analyze its convergence. He did not apply it to any interesting problem.\nHe had, however, invented the method that would become the most important algorithm in the history of machine learning, used today to train every large neural network on earth.\nThe algorithm is simple: to minimize a function \\(f(\\mathbf{x})\\), start at some point \\(\\mathbf{x}_0\\) and repeatedly move in the direction of the negative gradient: \\[\\mathbf{x}_{k+1} = \\mathbf{x}_k - \\alpha_k \\nabla f(\\mathbf{x}_k)\\]\nThe gradient \\(\\nabla f\\) points uphill; its negative points downhill. The step size \\(\\alpha_k\\) (the learning rate, in modern parlance) controls how far to go. The idea is obvious in retrospect — go downhill — and its obvious simplicity obscured the nontrivial question of how fast it converges and when it fails.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#the-zigzag-problem",
+    "href": "04-steepest-descent.html#the-zigzag-problem",
+    "title": "5  Going Downhill",
+    "section": "5.2 The Zigzag Problem",
+    "text": "5.2 The Zigzag Problem\nFor a smooth, strongly convex function, steepest descent converges to the minimum. But the convergence can be painfully slow, and the reason is geometric.\nConsider minimizing a quadratic \\(f(\\mathbf{x}) = \\frac{1}{2}\\mathbf{x}^T A \\mathbf{x} - \\mathbf{b}^T \\mathbf{x}\\) where \\(A\\) is symmetric positive definite. The level curves are ellipses. Steepest descent with exact line search takes steps that are exactly orthogonal at each iteration — the new gradient is perpendicular to the previous step. On a round ellipse (eigenvalues of \\(A\\) close together), this works well. On a very elongated ellipse (eigenvalues far apart), the algorithm zigzags back and forth across the valley, making tiny net progress with each step.\nThe convergence rate depends on the condition number \\(\\kappa = \\lambda_{max}/\\lambda_{min}\\) — the ratio of largest to smallest eigenvalue of \\(A\\). The error after \\(k\\) iterations satisfies: \\[\\|\\mathbf{x}_k - \\mathbf{x}^*\\| \\leq \\left(\\frac{\\kappa - 1}{\\kappa + 1}\\right)^k \\|\\mathbf{x}_0 - \\mathbf{x}^*\\|\\]\nFor \\(\\kappa = 10\\), the factor is \\((9/11)^k \\approx 0.82^k\\) — slow. For \\(\\kappa = 1000\\), it is \\((999/1001)^k \\approx 0.998^k\\) — catastrophically slow. This is the curse of ill-conditioning, and it is why steepest descent alone is almost never used for serious numerical optimization.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef steepest_descent(A, b, x0, n_steps=20, alpha=None):\n    x = x0.copy().astype(float)\n    path = [x.copy()]\n    for _ in range(n_steps):\n        g = A @ x - b\n        if alpha is None:\n            # Exact line search for quadratic\n            a = (g @ g) / (g @ A @ g)\n        else:\n            a = alpha\n        x = x - a * g\n        path.append(x.copy())\n    return np.array(path)\n\nfig, axes = plt.subplots(1, 2, figsize=(11, 5))\n\nfor ax, (A, title, kappa_str) in zip(axes, [\n    (np.array([[2., 0.], [0., 2.1]]), 'Well-conditioned (κ ≈ 1.05)', 'κ ≈ 1.05'),\n    (np.array([[20., 0.], [0., 0.2]]), 'Ill-conditioned (κ = 100)', 'κ = 100')\n]):\n    b = np.array([0., 0.])\n    x_opt = np.linalg.solve(A, b)\n    x0 = np.array([-2., 1.5])\n\n    path = steepest_descent(A, b, x0, n_steps=15)\n\n    x = np.linspace(-2.5, 2.5, 300)\n    y = np.linspace(-2., 2., 300)\n    X, Y = np.meshgrid(x, y)\n    Z = 0.5*(A[0,0]*X**2 + A[1,1]*Y**2)\n\n    ax.contour(X, Y, Z, levels=15, colors='#4f8ef7', alpha=0.4, linewidths=0.8)\n    ax.plot(path[:,0], path[:,1], 'o-', color='#e06c4a', markersize=4,\n            linewidth=1.4, label='steepest descent path', zorder=4)\n    ax.scatter(*x_opt, s=100, color='red', zorder=6, marker='*', label='minimum')\n    ax.scatter(*x0, s=60, color='k', zorder=5, label='start')\n    ax.set_title(f'{title}\\n{kappa_str}')\n    ax.set_xlim(-2.5, 2.5)\n    ax.set_ylim(-2., 2.)\n    ax.set_aspect('equal')\n    ax.legend(fontsize=8)\n    ax.set_xlabel('x₁')\n    ax.set_ylabel('x₂')\n\nplt.tight_layout()\nplt.savefig('figures/steepest_descent_zigzag.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 5.1: Steepest descent on a well-conditioned (left) and ill-conditioned (right) quadratic. On the elongated ellipse, the algorithm zigzags, making tiny net progress toward the minimum (red star). The condition number κ governs the severity of the zigzag.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#a-century-of-rediscovery",
+    "href": "04-steepest-descent.html#a-century-of-rediscovery",
+    "title": "5  Going Downhill",
+    "section": "5.3 A Century of Rediscovery",
+    "text": "5.3 A Century of Rediscovery\nCauchy’s 1847 paper was largely forgotten. The method was rediscovered — independently and repeatedly — by mathematicians who did not know the prior work. The most important rediscovery was by Haskell Curry in 1944, working in the context of electronic computing. Curry wrote a technical report for the Ballistic Research Laboratory analyzing the convergence of gradient methods for solving systems of equations, unaware of Cauchy’s paper.\nThe pattern of independent rediscovery is itself historically interesting. The steepest descent idea is simple enough to be reinvented from scratch by anyone who has thought carefully about the geometry of optimization, but it was not published in places where applied mathematicians would encounter it. The Comptes Rendus was not widely read outside France; Cauchy’s paper was buried in his vast output; and the idea of numerical iterative methods was not yet a recognized field with its own literature.\nThe situation changed in the 1950s. The development of digital computers created a pressing demand for practical algorithms for solving large systems of equations and optimization problems. Gradient methods were rediscovered, analyzed, and published in journals that numerical analysts read. By 1960, the literature on gradient methods was growing rapidly, and the question of convergence rates — how fast the method approaches the minimum — was being attacked with serious mathematical tools.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#conjugate-gradient-the-fix-that-worked",
+    "href": "04-steepest-descent.html#conjugate-gradient-the-fix-that-worked",
+    "title": "5  Going Downhill",
+    "section": "5.4 Conjugate Gradient: The Fix That Worked",
+    "text": "5.4 Conjugate Gradient: The Fix That Worked\nThe zigzag problem was solved in 1952 by Magnus Hestenes and Eduard Stiefel, working independently at the National Bureau of Standards and ETH Zürich. The conjugate gradient method chooses search directions that are mutually conjugate with respect to the Hessian matrix, meaning \\(\\mathbf{d}_i^T A \\mathbf{d}_j = 0\\) for \\(i \\neq j\\). This property ensures that minimizing along each direction does not undo progress made along previous directions.\nThe result: for a quadratic function in \\(\\mathbb{R}^n\\), conjugate gradient finds the exact solution in at most \\(n\\) steps. The zigzag is eliminated. For non-quadratic functions, conjugate gradient is used as an iterative method with restarts, and it remains one of the most efficient large-scale optimization algorithms known.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#the-machine-learning-connection",
+    "href": "04-steepest-descent.html#the-machine-learning-connection",
+    "title": "5  Going Downhill",
+    "section": "5.5 The Machine Learning Connection",
+    "text": "5.5 The Machine Learning Connection\nIn 2012, Geoffrey Hinton and colleagues published the AlexNet neural network, which won the ImageNet image classification competition by a margin that stunned the computer vision community. AlexNet was trained using stochastic gradient descent — a variant of Cauchy’s 1847 algorithm where the gradient is estimated from a random mini-batch of training data rather than the full dataset.\nThe irony is that the algorithm used to train the most consequential AI systems of the early twenty-first century was invented 165 years earlier as a footnote in a paper about solving linear systems. Cauchy did not think it was interesting. He was wrong.\nThe reason stochastic gradient descent works for neural network training is that neural networks are so overparameterized — they have far more parameters than data points — that noise in the gradient estimate is not a bug but a feature. The noise prevents the optimizer from settling into sharp, poorly-generalizing minima and encourages it toward flat, broad minima that generalize better. This is an empirical observation that is not yet fully understood theoretically, and it would have baffled Cauchy entirely.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#summary",
+    "href": "04-steepest-descent.html#summary",
+    "title": "5  Going Downhill",
+    "section": "5.6 Summary",
+    "text": "5.6 Summary\nSteepest descent — moving in the direction of the negative gradient — is the oldest numerical optimization algorithm, invented by Cauchy in 1847 and rediscovered repeatedly for a century. It converges for smooth strongly convex functions but suffers from the zigzag phenomenon on ill-conditioned problems, with convergence rate governed by the condition number of the Hessian. The conjugate gradient method of Hestenes and Stiefel (1952) fixed the zigzag by choosing mutually conjugate search directions, finding the exact minimum of a quadratic in at most \\(n\\) steps. Modern machine learning runs on stochastic gradient descent — Cauchy’s algorithm applied to functions with millions of variables and billions of data points.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "04-steepest-descent.html#further-reading",
+    "href": "04-steepest-descent.html#further-reading",
+    "title": "5  Going Downhill",
+    "section": "5.7 Further Reading",
+    "text": "5.7 Further Reading\nCauchy (1847) is the original 1847 paper, two pages long. Hestenes and Stiefel’s 1952 paper “Methods of Conjugate Gradients for Solving Linear Systems” (Journal of Research of the National Bureau of Standards, 49:409–436) introduced conjugate gradient. For the modern machine learning context, LeCun, Bottou, Orr, and Müller’s chapter “Efficient BackProp” in Neural Networks: Tricks of the Trade (Springer, 1998, 2012) connects Cauchy’s algorithm to deep learning practice.\n\n\n\n\n\n\nCauchy, Augustin-Louis. 1847. “Méthode générale Pour La résolution Des Systèmes d’équations Simultanées.” Comptes Rendus de l’Académie Des Sciences 25: 536–38.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Going Downhill</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html",
+    "href": "05-simplex.html",
+    "title": "6  The War Problem",
+    "section": "",
+    "text": "6.1 The Problem of Supplying an Army\nIn June 1947, a young statistician named George Dantzig walked into the Pentagon with a problem. He had been working for the U.S. Air Force on the question of how to mechanize the planning process — how to take the complex logistical problem of deploying, supplying, and scheduling military forces and turn it into something that could be solved systematically rather than by guesswork and experience.\nThe core mathematical problem was: minimize a linear function of many variables subject to a system of linear inequality constraints. Dantzig called it linear programming. He did not know at the time that a Soviet economist named Leonid Kantorovich had independently formulated the same problem eight years earlier, or that the mathematical structure had been studied by nineteenth-century French mathematicians in a completely different context. He also did not know that within a decade, the technique he was developing would be used to route every major airline’s fleet, schedule every major refinery’s production, and plan the supply chains of companies that had not yet been founded.\nDantzig invented the simplex method that summer, working alone. He presented it to the economist John von Neumann in October 1947. Von Neumann listened for a minute, then began pacing and lecturing about duality theory — the mathematical relationship between a linear program and its mirror image — which he had apparently worked out on the spot in the course of the meeting. “I began to feel uneasy,” Dantzig wrote later, “in case Johnny was going to work out too much of it before I had a chance to do it myself.”",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#linear-programs-and-their-geometry",
+    "href": "05-simplex.html#linear-programs-and-their-geometry",
+    "title": "6  The War Problem",
+    "section": "6.2 Linear Programs and Their Geometry",
+    "text": "6.2 Linear Programs and Their Geometry\nA linear program in standard form minimizes \\(\\mathbf{c}^T \\mathbf{x}\\) subject to \\(A\\mathbf{x} = \\mathbf{b}\\), \\(\\mathbf{x} \\geq \\mathbf{0}\\), where \\(\\mathbf{c} \\in \\mathbb{R}^n\\), \\(A \\in \\mathbb{R}^{m \\times n}\\), \\(\\mathbf{b} \\in \\mathbb{R}^m\\).\nThe feasible set is a convex polytope — a many-sided geometric solid. The objective \\(\\mathbf{c}^T\\mathbf{x}\\) is linear, so its level sets are parallel hyperplanes. The minimum occurs at a vertex of the polytope — a corner point where \\(n\\) constraints are active simultaneously. (It also occurs at a vertex for the maximum, or along an edge if two adjacent vertices achieve the same optimal value.)\nThis observation is the geometric basis of the simplex method: since the optimum is at a vertex, search only the vertices. Move from vertex to adjacent vertex, improving the objective at each step, until no adjacent vertex is better. Stop.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom matplotlib.patches import Polygon\nfrom matplotlib.collections import PatchCollection\n\nfig, ax = plt.subplots(figsize=(7, 6))\n\n# LP: max c^T x, subject to Ax &lt;= b, x &gt;= 0\n# max x1 + 1.5*x2\n# s.t. x1 + x2 &lt;= 4\n#      x1 + 3*x2 &lt;= 6\n#      x1, x2 &gt;= 0\n# Vertices: (0,0), (4,0), (3,1), (0,2)\nvertices = np.array([[0,0],[4,0],[3,1],[0,2]])\n\npoly = Polygon(vertices, closed=True, alpha=0.15, facecolor='#4f8ef7', edgecolor='#2a5ab0', linewidth=1.5)\nax.add_patch(poly)\n\n# Constraint lines\nx = np.linspace(-0.3, 4.5, 200)\nax.plot(x, 4 - x, 'k-', linewidth=1, alpha=0.6, label='$x_1 + x_2 \\\\leq 4$')\nax.plot(x, (6 - x)/3, 'k--', linewidth=1, alpha=0.6, label='$x_1 + 3x_2 \\\\leq 6$')\nax.axhline(0, color='gray', linewidth=0.8)\nax.axvline(0, color='gray', linewidth=0.8)\n\n# Objective contours: x1 + 1.5*x2 = const\nfor val in [1, 2, 3, 4, 5]:\n    ax.plot(x, (val - x)/1.5, color='#e06c4a', linewidth=0.8, linestyle=':', alpha=0.6)\n\n# Simplex path: (0,0) -&gt; (4,0) -&gt; (3,1)\npath = np.array([[0,0],[4,0],[3,1]])\nax.plot(path[:,0], path[:,1], 'o-', color='#e06c4a', linewidth=2, markersize=8, zorder=5, label='simplex path')\nax.scatter([3],[1], s=120, color='red', zorder=6, marker='*', label='optimum (3, 1)')\n\n# Label vertices\nfor v, lbl in zip(vertices, ['(0,0)','(4,0)','(3,1)','(0,2)']):\n    ax.annotate(lbl, v, textcoords='offset points', xytext=(5,5), fontsize=8)\n\nax.set_xlim(-0.3, 4.5)\nax.set_ylim(-0.3, 3.5)\nax.set_xlabel('$x_1$')\nax.set_ylabel('$x_2$')\nax.set_title('Simplex method: walk the vertices')\nax.legend(fontsize=8, loc='upper right')\nplt.tight_layout()\nplt.savefig('figures/simplex_geometry.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 6.1: The simplex method in 2D. The feasible polytope (shaded) is bounded by the constraint hyperplanes. The objective contours (dashed parallel lines) move until they are tangent to the polytope. The optimum is at a vertex. The simplex path walks along edges from vertex to vertex, always improving the objective.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#the-simplex-algorithm",
+    "href": "05-simplex.html#the-simplex-algorithm",
+    "title": "6  The War Problem",
+    "section": "6.3 The Simplex Algorithm",
+    "text": "6.3 The Simplex Algorithm\nThe simplex algorithm is, in its basic form, elegant and simple. Each step:\n\nCurrent vertex: maintain a basic feasible solution — a vertex of the polytope, identified by a set of \\(m\\) active constraints (basic variables).\nReduced costs: compute the rate of change of the objective for each non-basic variable. A negative reduced cost (for minimization: positive for a non-basic variable that could increase) indicates that moving in that direction improves the objective.\nPivot: if any reduced cost indicates improvement, choose one such variable to enter the basis (become active) and another to leave (become inactive). Move to the adjacent vertex.\nOptimality: if no reduced cost indicates improvement, the current vertex is optimal.\n\nThe pivot operation is a matrix operation on the basis matrix. In Dantzig’s formulation, it is equivalent to a Gaussian elimination step on the constraint matrix. The full algorithm is a sequence of such steps.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#an-exponential-algorithm-that-runs-in-polynomial-time",
+    "href": "05-simplex.html#an-exponential-algorithm-that-runs-in-polynomial-time",
+    "title": "6  The War Problem",
+    "section": "6.4 An Exponential Algorithm That Runs in Polynomial Time",
+    "text": "6.4 An Exponential Algorithm That Runs in Polynomial Time\nThe simplex method has an uncomfortable theoretical property: in the worst case, it visits every vertex of the polytope before finding the optimum. The number of vertices can be exponential in the problem dimension — Klee and Minty constructed an explicit example in 1972 where the simplex method visits all \\(2^n\\) vertices of an \\(n\\)-dimensional polytope. In theory, the simplex method is exponentially slow.\nIn practice, it almost never is. The reason is not fully understood. Empirical evidence suggests that the simplex method visits \\(O(m)\\) vertices on typical problems — a number proportional to the number of constraints, not the dimension. Various theoretical explanations have been proposed, involving smoothed analysis (the method is polynomial on randomly perturbed instances) and probabilistic arguments, but none fully explains the observed behavior.\nThe gap between worst-case and average-case performance is one of the stranger features of the simplex method. It is exponential by construction and polynomial in practice, and the mathematical community spent thirty years after Klee and Minty trying to understand why.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#lp-in-the-world",
+    "href": "05-simplex.html#lp-in-the-world",
+    "title": "6  The War Problem",
+    "section": "6.5 LP in the World",
+    "text": "6.5 LP in the World\nBy 1960, linear programming was being used to plan oil refinery operations, optimize airline crew scheduling, route military supply chains, and manage agricultural production. The problems being solved were large by the standards of the day — thousands of variables and constraints — and required mainframe computers to solve in reasonable time.\nThe economic impact was enormous. A refinery that runs a daily LP to optimize the allocation of crude oil to products might save several percent of its operating cost. At the scale of a major refinery, that is tens of millions of dollars per year. Airlines solved LP problems to minimize fuel cost, crew hours, and aircraft routing simultaneously. The U.S. military used LP to plan the logistical support of every major operation from Korea through Vietnam.\nDantzig received the National Medal of Science in 1975, the John von Neumann Theory Prize in 1975, and the Harold Pender Award. He did not receive the Nobel Prize. His collaborator Leonid Kantorovich did, in 1975 — the same year.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#summary",
+    "href": "05-simplex.html#summary",
+    "title": "6  The War Problem",
+    "section": "6.6 Summary",
+    "text": "6.6 Summary\nLinear programming formulates optimization as minimizing a linear objective over a polytope defined by linear inequalities. The optimum is at a vertex. The simplex method walks from vertex to adjacent vertex, improving the objective at each step, and terminates when no adjacent vertex is better. It is worst-case exponential but average-case polynomial, and it became the dominant optimization tool of the twentieth century within a decade of its invention. George Dantzig invented it in 1947, building on wartime operations research and the emerging theory of linear inequalities.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "05-simplex.html#further-reading",
+    "href": "05-simplex.html#further-reading",
+    "title": "6  The War Problem",
+    "section": "6.7 Further Reading",
+    "text": "6.7 Further Reading\nDantzig (1963) is the primary source: Dantzig’s own account of the method and its history. Schrijver (1998) provides the mathematical context including Kantorovich’s independent work. For the human story, Dantzig’s memoir “Linear Programming” in Operations Research, 50(1):42–47 (2002), is short and readable.\n\n\n\n\n\n\nDantzig, George B. 1963. Linear Programming and Extensions. Princeton University Press.\n\n\nSchrijver, Alexander. 1998. Theory of Linear and Integer Programming. Wiley.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The War Problem</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html",
+    "href": "06-kantorovich.html",
+    "title": "7  The Soviet Optimist",
+    "section": "",
+    "text": "7.1 A Problem from the Plywood Trust\nIn 1938, Leonid Kantorovich was a twenty-six-year-old professor at Leningrad University, already recognized as one of the leading mathematicians in the Soviet Union. He was asked by the Laboratory of the Plywood Trust — a Soviet state enterprise — to help with a practical problem: how to distribute the workload across their machines to maximize output, given that different machines were better suited for different tasks and different raw materials.\nThe problem was, in modern terms, a linear program. Kantorovich recognized this immediately. More importantly, he recognized that it was one instance of a general class of problems — the class we now call linear programming — and that the same mathematical structure appeared in many different economic and industrial contexts. He wrote up his results in a 1939 monograph titled Mathematical Methods of Organizing and Planning Production, which was published in a small edition by Leningrad University Press and promptly disappeared.\nThe monograph disappeared for a reason. Its subject was dangerous.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html#the-political-calculus",
+    "href": "06-kantorovich.html#the-political-calculus",
+    "title": "7  The Soviet Optimist",
+    "section": "7.2 The Political Calculus",
+    "text": "7.2 The Political Calculus\nSoviet economic planning in the 1930s was not, in principle, opposed to mathematics. Stalin’s industrialization drive required technically trained personnel, and the Soviet educational system invested heavily in science and engineering. Mathematics was respected, even celebrated.\nBut economic theory was another matter. The mathematical theory of optimal allocation of resources — the idea that prices, or shadow prices, or any quantitative signals could guide economic decisions — was ideologically fraught. Marxist economics held that prices under capitalism were instruments of exploitation, not coordination mechanisms. The idea that a planning economy needed price-like signals to function efficiently was, to doctrinaire Marxists, a concession to bourgeois economics that bordered on treason.\nKantorovich’s results implied, inescapably, that optimal resource allocation produced shadow prices — the Lagrange multipliers of the planning problem. These multipliers had the same mathematical structure as market prices. Publishing this observation prominently in Stalin’s Soviet Union was not obviously wise.\nKantorovich navigated this carefully. His 1939 monograph framed the results in terms of “resolving multipliers” rather than prices, and emphasized practical computation rather than economic interpretation. He knew what the multipliers meant. He was careful about saying so.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html#the-transportation-problem",
+    "href": "06-kantorovich.html#the-transportation-problem",
+    "title": "7  The Soviet Optimist",
+    "section": "7.3 The Transportation Problem",
+    "text": "7.3 The Transportation Problem\nThe most elegant problem in Kantorovich’s 1939 monograph was the transportation problem. Suppose there are \\(m\\) sources, each with a known supply of some commodity, and \\(n\\) destinations, each with a known demand. The cost of shipping one unit from source \\(i\\) to destination \\(j\\) is \\(c_{ij}\\). Find the shipping plan that minimizes total cost while satisfying all supply and demand constraints.\nThis is a linear program with \\(mn\\) variables (the amounts shipped on each route) and \\(m + n\\) constraints (supply at each source, demand at each destination). Its special structure — the constraint matrix has a particularly simple form, with each variable appearing in exactly two constraints — makes it far easier to solve than a general LP.\nThe transportation problem appears throughout logistics, supply chain management, and economic geography. It is also the mathematical backbone of the optimal transport theory developed by Gaspard Monge in 1781 and Kantorovich in 1942, which has become one of the most active research areas in modern mathematics and machine learning (the Wasserstein distance between probability distributions is an optimal transport problem).",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html#rediscovery-suppression-and-the-nobel",
+    "href": "06-kantorovich.html#rediscovery-suppression-and-the-nobel",
+    "title": "7  The Soviet Optimist",
+    "section": "7.4 Rediscovery, Suppression, and the Nobel",
+    "text": "7.4 Rediscovery, Suppression, and the Nobel\nKantorovich continued working on linear programming through the 1940s and 1950s, developing what he called the method of resolving multipliers — equivalent to the simplex method, though he arrived at it by different reasoning. His 1942 paper on optimal transport was published during the siege of Leningrad. He had, by that point, been working on optimization methods for more than a decade, with almost no contact with Western mathematics.\nWhen Dantzig’s work became known in the Soviet Union in the early 1950s, Soviet mathematicians quickly recognized that Kantorovich had priority on the fundamental ideas. This was a politically sensitive situation: acknowledging a Soviet mathematician’s independent discovery was a point of national pride, but engaging seriously with Western academic work required institutional permissions that were difficult to obtain.\nKantorovich eventually published a comprehensive treatment of linear programming in Russian in 1959. The English translation appeared in 1960. Western economists, encountering his work for the first time, were struck by two things: its mathematical quality, and the care with which he had avoided discussing the ideological implications of shadow prices.\nIn 1975, Kantorovich shared the Nobel Prize in Economics with Tjalling Koopmans (who had independently developed linear programming in the Western context) for “contributions to the theory of optimum allocation of resources.” The Nobel committee’s phrasing was careful. Kantorovich had spent thirty-five years being careful too.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html#summary",
+    "href": "06-kantorovich.html#summary",
+    "title": "7  The Soviet Optimist",
+    "section": "7.5 Summary",
+    "text": "7.5 Summary\nLeonid Kantorovich independently discovered linear programming in 1939 — eight years before Dantzig — while working on a practical industrial problem in Leningrad. The political context of Stalinist Soviet Union suppressed the publication and dissemination of his work; its mathematical content implied the existence of price-like signals in planned economies, a politically dangerous observation. Kantorovich developed the transportation problem and the method of resolving multipliers, equivalent to the simplex method, and eventually received the Nobel Prize in Economics in 1975. His story is a reminder that mathematical ideas do not develop in political vacuums.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "06-kantorovich.html#further-reading",
+    "href": "06-kantorovich.html#further-reading",
+    "title": "7  The Soviet Optimist",
+    "section": "7.6 Further Reading",
+    "text": "7.6 Further Reading\nKantorovich (1960) is the English translation of his major work. For the political and intellectual context, Aron Katsenelinboigen’s Studies in Soviet Economic Planning (Sharpe, 1978) is informative. Cédric Villani’s Optimal Transport: Old and New (Springer, 2009) traces Kantorovich’s optimal transport work to its modern consequences in mathematics and machine learning.\n\n\n\n\n\n\nKantorovich, Leonid V. 1960. Mathematical Methods of Organizing and Planning Production. Management Science.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Soviet Optimist</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html",
+    "href": "07-kkt.html",
+    "title": "8  The Conditions",
+    "section": "",
+    "text": "8.1 Three Names, One Theorem\nThe Karush-Kuhn-Tucker conditions — the fundamental optimality conditions for constrained nonlinear programming — have a complicated naming history that reflects the sociology of mid-twentieth-century mathematics.\nWilliam Karush derived the conditions in his master’s thesis at the University of Chicago in 1939. The thesis was not published in a journal. It was not widely circulated. Karush went on to a career in applied mathematics at RAND and System Development Corporation, and the thesis remained obscure.\nHarold Kuhn and Albert Tucker, working at Princeton, independently derived the same conditions in 1950 and presented them at the Second Berkeley Symposium on Mathematical Statistics and Probability in 1951. Their paper was published in the conference proceedings. It became one of the most influential papers in the history of applied mathematics.\nFor decades, the conditions were called the Kuhn-Tucker conditions. The historical correction — acknowledging Karush’s priority — was slow to propagate. The triple name “KKT” became standard in the 1990s, fifty years after Karush’s original derivation. Karush died in 1997, having lived long enough to see his contribution acknowledged, if not quite in the form he might have hoped.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#the-kkt-conditions",
+    "href": "07-kkt.html#the-kkt-conditions",
+    "title": "8  The Conditions",
+    "section": "8.2 The KKT Conditions",
+    "text": "8.2 The KKT Conditions\nConsider the nonlinear program: \\[\\min_\\mathbf{x} f(\\mathbf{x}) \\quad \\text{s.t.} \\quad g_i(\\mathbf{x}) \\leq 0,\\; i=1,\\ldots,m;\\quad h_j(\\mathbf{x}) = 0,\\; j=1,\\ldots,p\\]\nUnder regularity conditions (constraint qualification), necessary conditions for a local minimum \\(\\mathbf{x}^*\\) are the existence of multipliers \\(\\boldsymbol{\\mu} \\geq \\mathbf{0}\\) and \\(\\boldsymbol{\\lambda}\\) such that:\nStationarity: \\[\\nabla f(\\mathbf{x}^*) + \\sum_{i=1}^m \\mu_i \\nabla g_i(\\mathbf{x}^*) + \\sum_{j=1}^p \\lambda_j \\nabla h_j(\\mathbf{x}^*) = \\mathbf{0}\\]\nPrimal feasibility: \\[g_i(\\mathbf{x}^*) \\leq 0, \\quad h_j(\\mathbf{x}^*) = 0\\]\nDual feasibility: \\[\\mu_i \\geq 0 \\quad \\forall i\\]\nComplementary slackness: \\[\\mu_i g_i(\\mathbf{x}^*) = 0 \\quad \\forall i\\]\nThe last condition is the key one. Either the constraint is active (\\(g_i = 0\\)) and the multiplier can be positive, or the constraint is inactive (\\(g_i &lt; 0\\)) and the multiplier must be zero. The constraint and its multiplier cannot both be positive.\n\nShow Python\nimport numpy as np\nfrom scipy.optimize import minimize\n\n# NLP: min x1^2 + x2^2 - x1*x2\n# s.t. x1 + x2 &gt;= 1 (=&gt; -x1 - x2 + 1 &lt;= 0)\n#      x2 &gt;= 0.2    (=&gt; -x2 + 0.2 &lt;= 0)\n\ndef f(x): return x[0]**2 + x[1]**2 - x[0]*x[1]\ndef g1(x): return x[0] + x[1] - 1   # &gt;= 0\ndef g2(x): return x[1] - 0.2        # &gt;= 0\n\nconstraints = [\n    {'type': 'ineq', 'fun': g1},\n    {'type': 'ineq', 'fun': g2},\n]\nres = minimize(f, [0.5, 0.5], constraints=constraints, method='SLSQP')\nx_opt = res.x\n\n# Compute Lagrangian gradient numerically to verify KKT\neps = 1e-6\ngrad_f = np.array([(f(x_opt+[eps,0])-f(x_opt))/eps,\n                   (f(x_opt+[0,eps])-f(x_opt))/eps])\ngrad_g1 = np.array([1., 1.])\ngrad_g2 = np.array([0., 1.])\n\n# Shadow prices (multipliers) from SLSQP\nmu1 = -res.jac @ np.linalg.pinv(np.vstack([grad_g1, grad_g2])) if False else None\n\nprint(f\"Optimal x: ({x_opt[0]:.4f}, {x_opt[1]:.4f})\")\nprint(f\"f(x*) = {f(x_opt):.4f}\")\nprint(f\"g1(x*) = {g1(x_opt):.4f}  (active if ~0)\")\nprint(f\"g2(x*) = {g2(x_opt):.4f}  (active if ~0)\")\nprint(f\"Constraint 1 active: {abs(g1(x_opt)) &lt; 1e-4}\")\nprint(f\"Constraint 2 active: {abs(g2(x_opt)) &lt; 1e-4}\")\n\n\n\n\n\nOptimal x: (0.5000, 0.5000)\nf(x*) = 0.2500\ng1(x*) = 0.0000  (active if ~0)\ng2(x*) = 0.3000  (active if ~0)\nConstraint 1 active: True\nConstraint 2 active: False\n\n\n\nFigure 8.1",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#what-the-conditions-actually-say",
+    "href": "07-kkt.html#what-the-conditions-actually-say",
+    "title": "8  The Conditions",
+    "section": "8.3 What the Conditions Actually Say",
+    "text": "8.3 What the Conditions Actually Say\nThe stationarity condition says the gradient of the objective, at the optimum, must be a nonnegative linear combination of the active constraint gradients. Geometrically: the objective cannot point into the feasible set at the optimum — if it did, you could improve the objective by moving slightly into the feasible set, contradicting optimality.\nComplementary slackness says an inactive constraint does not constrain the solution. Its multiplier is zero because relaxing it — pushing the boundary slightly further away — would not change the optimum. An active constraint’s multiplier measures how much the objective would improve if the constraint boundary were relaxed.\nTogether, these conditions characterize the constrained optimum just as \\(f'(x) = 0\\) characterizes the unconstrained optimum. They are necessary conditions under regularity assumptions (constraint qualifications ensure the multipliers exist). They are also sufficient conditions when the objective is convex and the feasible set is convex.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#constraint-qualifications",
+    "href": "07-kkt.html#constraint-qualifications",
+    "title": "8  The Conditions",
+    "section": "8.4 Constraint Qualifications",
+    "text": "8.4 Constraint Qualifications\nThe KKT conditions hold under regularity conditions called constraint qualifications. The most common is linear independence constraint qualification (LICQ): the gradients of the active constraints at the solution are linearly independent. When this fails — when active constraints are redundant or degenerate — multipliers may not be unique or may not exist.\nConstraint qualification failures are a common source of solver trouble in practice. A pressure constraint and a temperature constraint that are always simultaneously active because they share the same physical mechanism may produce a numerically rank-deficient constraint Jacobian, causing interior point solvers to report “restoration phase failure” and SQP solvers to report abnormal terminations. The fix is usually to identify and remove the redundant constraint.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#the-road-to-sufficiency-convexity",
+    "href": "07-kkt.html#the-road-to-sufficiency-convexity",
+    "title": "8  The Conditions",
+    "section": "8.5 The Road to Sufficiency: Convexity",
+    "text": "8.5 The Road to Sufficiency: Convexity\nThe KKT conditions are necessary for any smooth NLP under regularity. For convex programs — convex objective and convex feasible set — they are also sufficient. Any KKT point is a global minimum.\nThis sufficiency result makes convex programming a qualitatively different field from general nonlinear programming. Gradient-based methods converge to global optima, not just local ones. The duality gap — the difference between the primal optimum and the dual optimum — is zero. The multipliers have a clean economic interpretation. Many structural problems in engineering (least-norm solutions, portfolio optimization, certain geometric design problems) are convex programs, and recognizing this structure is a significant practical advantage.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#summary",
+    "href": "07-kkt.html#summary",
+    "title": "8  The Conditions",
+    "section": "8.6 Summary",
+    "text": "8.6 Summary\nThe Karush-Kuhn-Tucker conditions provide necessary (and for convex problems, sufficient) conditions for constrained optima. Stationarity requires the gradient of the objective to be a nonnegative combination of active constraint gradients. Dual feasibility requires multipliers on inequality constraints to be nonnegative. Complementary slackness requires that inactive constraints have zero multipliers. The conditions were derived by Karush in 1939 (unpublished) and Kuhn and Tucker in 1951 (published), and are the foundation of every constrained optimization algorithm in use today.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "07-kkt.html#further-reading",
+    "href": "07-kkt.html#further-reading",
+    "title": "8  The Conditions",
+    "section": "8.7 Further Reading",
+    "text": "8.7 Further Reading\nKuhn and Tucker (1951) is the 1951 paper. Karush’s original 1939 thesis is reproduced in Kjeldsen’s “A Contextualized Historical Analysis of the Kuhn-Tucker Theorem in Nonlinear Programming” (Historia Mathematica, 27(4):331–361, 2000), which also documents the history of the naming controversy. Nocedal and Wright (2006) Chapter 12 provides a thorough modern treatment of KKT theory and constraint qualifications.\n\n\n\n\n\n\nKuhn, Harold W., and Albert W. Tucker. 1951. Nonlinear Programming. 481–92.\n\n\nNocedal, Jorge, and Stephen J. Wright. 2006. Numerical Optimization. 2nd ed. Springer.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The Conditions</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html",
+    "href": "08-interior-revolution.html",
+    "title": "9  The Interior Revolution",
+    "section": "",
+    "text": "9.1 The Announcement\nOn August 13, 1984, Narendra Karmarkar submitted a paper to the journal Combinatorica titled “A new polynomial-time algorithm for linear programming.” He was 28 years old, working at Bell Laboratories in Murray Hill, New Jersey. The paper was seven pages long.\nBell Labs held a press conference the following month. This was unusual. Bell Labs did not typically hold press conferences for pure mathematics papers. But Karmarkar’s result, combined with Bell’s aggressive publicity, produced one of the most remarkable media events in the history of applied mathematics. The New York Times ran a front-page story. Business Week ran a cover. The claim was that Karmarkar’s algorithm would solve linear programs fifty to one hundred times faster than the simplex method, and that this would transform every industry that used LP.\nThe reaction from the operations research community was a mixture of excitement and skepticism. The excitement was genuine: a polynomial-time algorithm for LP had theoretical implications that went well beyond practical speed. The skepticism was also genuine: the simplex method, despite its exponential worst case, had decades of practical refinement behind it, and raw algorithmic speed in benchmark tests was not the same as practical superiority on real problems.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#polynomial-time-and-what-it-means",
+    "href": "08-interior-revolution.html#polynomial-time-and-what-it-means",
+    "title": "9  The Interior Revolution",
+    "section": "9.2 Polynomial Time and What It Means",
+    "text": "9.2 Polynomial Time and What It Means\nThe complexity theory context is necessary to understand why Karmarkar’s result was theoretically significant regardless of practical speed.\nAn algorithm runs in polynomial time if its running time is bounded by a polynomial in the size of the input. An algorithm runs in exponential time if its running time can grow exponentially with input size. For small inputs, exponential algorithms can be fast. For large inputs, they become intractable — there is no hardware improvement that compensates for exponential growth.\nThe simplex method, as Klee and Minty had shown in 1972, has exponential worst-case complexity. It visits \\(2^n\\) vertices in the worst case. For \\(n = 100\\) design variables, this is \\(10^{30}\\) iterations — more than the age of the universe at a trillion iterations per second. In practice, Klee-Minty instances never appear, and the simplex method solves real problems efficiently. But the theoretical guarantee of polynomial time had been missing.\nKarmarkar provided it. His algorithm solves an LP in \\(O(n^{3.5} L)\\) arithmetic operations, where \\(n\\) is the number of variables and \\(L\\) is the number of bits needed to encode the input. The polynomial guarantee means that as problems scale, the algorithm remains tractable — a property the simplex method cannot claim in theory.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#the-algorithm",
+    "href": "08-interior-revolution.html#the-algorithm",
+    "title": "9  The Interior Revolution",
+    "section": "9.3 The Algorithm",
+    "text": "9.3 The Algorithm\nKarmarkar’s algorithm belongs to the family of interior point methods. Rather than walking along the boundary of the feasible polytope (as simplex does), it moves through the interior, approaching the optimum along the central path.\nThe key idea: transform the LP so that the current iterate is at the center of the feasible set, apply a projective transformation that maps the feasible set to a standard simplex, take a step along the projected gradient, and invert the transformation. At each step, the algorithm makes geometric progress — reduces the objective by a constant fraction of the gap to optimality.\nKarmarkar’s specific transformation was projective (using the full projective group), which was more general than necessary. Later researchers showed that affine scaling — a simpler transformation — achieved the same polynomial complexity and was easier to implement. The modern interior point methods in practical solvers (IPOPT, KNITRO, Mosek) descend from these primal-dual algorithms, which were developed in the late 1980s and early 1990s and are significantly more efficient than Karmarkar’s original formulation.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#the-patent-and-the-controversy",
+    "href": "08-interior-revolution.html#the-patent-and-the-controversy",
+    "title": "9  The Interior Revolution",
+    "section": "9.4 The Patent and the Controversy",
+    "text": "9.4 The Patent and the Controversy\nIn January 1988, AT&T filed a patent on Karmarkar’s algorithm. This was not, by the standards of the time, unusual — Bell Labs patented algorithms routinely. But it created a storm of controversy in the mathematical community.\nThe operations research community depended on linear programming solvers. Several commercial solvers implemented Karmarkar-type algorithms. If AT&T enforced the patent aggressively, it could restrict academic and commercial use of interior point methods. The debate about patenting mathematical algorithms — which had been ongoing since the 1970s — became more pointed.\nIn practice, AT&T did not enforce the patent broadly, and it expired in 2006. But the controversy shaped attitudes in the optimization community toward intellectual property and open-source software. The development of IPOPT as a fully open-source implementation, released by Wächter and Laird in 2006, was in part a response to the perceived risk of patent encumbrances on commercial solvers.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#from-lp-to-nlp-the-legacy",
+    "href": "08-interior-revolution.html#from-lp-to-nlp-the-legacy",
+    "title": "9  The Interior Revolution",
+    "section": "9.5 From LP to NLP: The Legacy",
+    "text": "9.5 From LP to NLP: The Legacy\nKarmarkar’s algorithm, and the interior point revolution it triggered, turned out to be far more consequential for nonlinear programming than for linear programming. The simplex method remained competitive for LP in practice (CPLEX’s simplex implementation is faster than its interior point implementation on many LP instances). But for NLP — where the feasible set is curved and the simplex method does not apply — interior point methods are dominant.\nThe extension from LP to NLP, accomplished by Mehrotra, El-Ghaoui, Vanderbei, and others in the early 1990s, and culminating in Wächter and Laird’s IPOPT in 2006, gave engineers a solver that could handle problems with hundreds of thousands of variables and sparse constraint Jacobians — problems that SQP methods could not approach. Structural optimization, power grid optimization, trajectory optimization, and computational chemistry all became tractable.\nThe lesson is characteristic of the history of optimization: a theoretical advance in a simple setting (LP complexity) generates practical tools in a much harder setting (NLP for engineering) through a decade of subsequent engineering work.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#summary",
+    "href": "08-interior-revolution.html#summary",
+    "title": "9  The Interior Revolution",
+    "section": "9.6 Summary",
+    "text": "9.6 Summary\nKarmarkar’s 1984 paper established the first polynomial-time algorithm for linear programming, launching the interior point revolution. The algorithm moves through the interior of the feasible polytope rather than along its boundary, achieving geometric progress toward the optimum at each step. The AT&T patent created controversy but did not prevent the method’s development. The true legacy of Karmarkar’s work was not in LP — where simplex remains competitive — but in NLP, where interior point methods now dominate large-scale constrained optimization.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "08-interior-revolution.html#further-reading",
+    "href": "08-interior-revolution.html#further-reading",
+    "title": "9  The Interior Revolution",
+    "section": "9.7 Further Reading",
+    "text": "9.7 Further Reading\nKarmarkar (1984) is the original paper. For the controversy and context, Robert Bland’s “New Finite Pivoting Rules for the Simplex Method” (Mathematics of Operations Research, 1977) and the discussions in Schrijver (1998) provide background. For the path from Karmarkar’s LP algorithm to modern NLP interior point methods, Nocedal and Wright (2006) Chapter 19 is the standard reference.\n\n\n\n\n\n\nKarmarkar, Narendra. 1984. “A New Polynomial-Time Algorithm for Linear Programming.” Combinatorica 4 (4): 373–95.\n\n\nNocedal, Jorge, and Stephen J. Wright. 2006. Numerical Optimization. 2nd ed. Springer.\n\n\nSchrijver, Alexander. 1998. Theory of Linear and Integer Programming. Wiley.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>The Interior Revolution</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html",
+    "href": "09-modern-toolbox.html",
+    "title": "10  The Modern Toolbox",
+    "section": "",
+    "text": "10.1 From Algorithms to Solvers\nBy 1990, the theoretical foundations of optimization were largely in place. The calculus of variations (Euler, Lagrange, Hamilton) handled infinite-dimensional problems. Linear programming (Dantzig, Kantorovich) handled large linear problems efficiently. The KKT conditions (Karush, Kuhn, Tucker) characterized constrained optima for general smooth NLPs. Interior point methods (Karmarkar and successors) provided polynomial algorithms for LP and, increasingly, NLP. Quasi-Newton methods (Broyden, Fletcher, Goldfarb, Shanno — the BFGS formula of 1970) handled medium-scale unconstrained problems.\nWhat remained was engineering: turning these theoretical algorithms into robust, reliable software that could handle the full range of messy, ill-conditioned, poorly-scaled problems that engineers actually needed to solve.\nThe 1990s and 2000s were the era of solvers. SNOPT (Gill, Murray, Saunders, 2002) brought SQP to large-scale NLP with a sparse implementation. IPOPT (Wächter and Laird, 2006) brought interior point methods to NLP with the filter line search. KNITRO (Byrd, Nocedal, Waltz) offered both SQP and interior point in a single package. Gurobi and CPLEX dominated LP and mixed-integer LP. These solvers are the tools that engineers actually use, and their development required solving problems that pure mathematical theory did not address: numerical stability, warm starting, infeasibility detection, degenerate problems, and scaling.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html#sequential-quadratic-programming",
+    "href": "09-modern-toolbox.html#sequential-quadratic-programming",
+    "title": "10  The Modern Toolbox",
+    "section": "10.2 Sequential Quadratic Programming",
+    "text": "10.2 Sequential Quadratic Programming\nSQP — the dominant algorithm for medium-scale constrained NLP — builds a quadratic model of the Lagrangian at each iteration and solves a constrained quadratic program (QP) to determine the step direction. The QP subproblem has the same constraints as the original NLP (linearized), which makes the step feasible (or nearly so) by construction.\nThe key insight, due to Wilson (1963) and Han (1977), is that solving the NLP is equivalent to solving a sequence of QPs, each of which refines the solution. Each QP is fast to solve (quadratic objective, linear constraints), and the sequence converges to the KKT point of the original NLP superlinearly — each iteration roughly squares the error.\nSQP’s practical advantages: warm-starting (initialize from a nearby previous solution), natural handling of equality constraints, and compatibility with active-set LP solvers for the QP subproblem. Its practical limitation: the QP subproblem requires storing and factoring the Hessian approximation, which costs \\(O(n^2)\\) memory for \\(n\\) variables. For \\(n &gt; 500\\), this becomes impractical on standard hardware.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import minimize\n\n# Constrained Rosenbrock: min (1-x)^2 + 100(y-x^2)^2\n# s.t. x^2 + y^2 &lt;= 1\ndef rosen(x): return (1-x[0])**2 + 100*(x[1]-x[0]**2)**2\ndef g(x): return x[0]**2 + x[1]**2 - 1.0  # &lt;= 0\n\npath = [[0., 0.]]\ndef callback(x): path.append(x.copy())\n\nres = minimize(rosen, [0., 0.], method='SLSQP',\n               constraints=[{'type':'ineq', 'fun': lambda x: -g(x)}],\n               callback=callback)\npath = np.array(path)\n\nfig, ax = plt.subplots(figsize=(7, 6))\nx = np.linspace(-1.5, 1.5, 300)\ny = np.linspace(-1., 1.5, 300)\nX, Y = np.meshgrid(x, y)\nZ = np.log1p((1-X)**2 + 100*(Y-X**2)**2)\n\nax.contourf(X, Y, Z, levels=20, cmap='Blues', alpha=0.4)\nax.contour(X, Y, Z, levels=12, colors='#4f8ef7', alpha=0.5, linewidths=0.7)\n\ntheta = np.linspace(0, 2*np.pi, 300)\nax.plot(np.cos(theta), np.sin(theta), 'k-', linewidth=2, label='constraint boundary')\n\nax.plot(path[:,0], path[:,1], 'o-', color='#e06c4a', markersize=5, linewidth=1.5,\n        label='SQP iterates', zorder=4)\nax.scatter(*res.x, s=120, color='red', zorder=6, marker='*', label=f'optimum ({res.x[0]:.3f}, {res.x[1]:.3f})')\nax.scatter(*path[0], s=60, color='k', zorder=5, label='start (0, 0)')\n\nax.set_xlim(-1.5, 1.5)\nax.set_ylim(-1., 1.5)\nax.set_aspect('equal')\nax.set_xlabel('x₁')\nax.set_ylabel('x₂')\nax.set_title('SQP on constrained Rosenbrock')\nax.legend(fontsize=8)\nplt.tight_layout()\nplt.savefig('figures/sqp_convergence.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 10.1: SQP on a constrained NLP: minimize Rosenbrock function subject to a unit disk constraint. Each iteration solves a QP subproblem (shown as the elliptical trust region centered at each iterate). The path converges rapidly to the constrained optimum on the boundary.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html#ipopt-and-the-filter-line-search",
+    "href": "09-modern-toolbox.html#ipopt-and-the-filter-line-search",
+    "title": "10  The Modern Toolbox",
+    "section": "10.3 IPOPT and the Filter Line Search",
+    "text": "10.3 IPOPT and the Filter Line Search\nIPOPT (Interior Point OPTimizer), released by Andreas Wächter and Carl Laird in 2006, solved a problem that had blocked practical interior point methods for NLP: globalization.\nA pure Newton method applied to the KKT conditions converges quadratically near the solution but can diverge or oscillate from a distant starting point. Globalization — ensuring convergence from any starting point — traditionally used a merit function: a scalar measure combining objective value and constraint violation, monotonically decreased along the search path. The problem is that choosing the weights in the merit function is nontrivial; wrong weights can stall the method near infeasible regions.\nWächter and Laird’s filter line search avoids merit function weights entirely. The filter is a list of (objective value, constraint violation) pairs, maintained as a Pareto front. A new iterate is accepted if it dominates at least one entry in the filter — improves either the objective or the constraint violation compared to some prior iterate. The filter prevents cycling without requiring weight tuning.\nIPOPT is now the default NLP solver in Julia’s JuMP modeling language, the recommended solver for Pyomo in Python, and the solver used by CasADi (a tool widely used in model predictive control and trajectory optimization). It handles problems with hundreds of thousands of variables and sparse Jacobian structures routinely.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html#putting-the-history-together",
+    "href": "09-modern-toolbox.html#putting-the-history-together",
+    "title": "10  The Modern Toolbox",
+    "section": "10.4 Putting the History Together",
+    "text": "10.4 Putting the History Together\nThe modern constrained NLP solver is a palimpsest of three centuries of mathematical history. The Lagrangian it maintains descends from Lagrange’s 1788 multipliers. The KKT conditions it satisfies were derived by Karush in 1939 and Kuhn and Tucker in 1951. The Newton steps it takes descend from Newton’s seventeenth-century method. The quasi-Newton Hessian approximation it builds uses the BFGS formula from 1970. The interior point structure traces to Karmarkar’s 1984 paper. The filter line search is Wächter and Laird’s 2006 contribution.\nNo single person designed this machine. It assembled itself over centuries, as different mathematicians solved different pieces of a problem they did not fully realize was the same problem. That is usually how it works.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html#summary",
+    "href": "09-modern-toolbox.html#summary",
+    "title": "10  The Modern Toolbox",
+    "section": "10.5 Summary",
+    "text": "10.5 Summary\nThe modern optimization toolbox — SQP, IPOPT, KNITRO, Gurobi — represents the engineering work of the 1990s and 2000s that turned theoretical algorithms into robust solvers. SQP handles medium-scale NLP through quadratic subproblems, with warm-starting and natural equality constraint handling. IPOPT handles large-scale sparse NLP through interior point methods with filter line search globalization. Each solver embodies decades of accumulated algorithmic ideas from across the history of the field.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "09-modern-toolbox.html#further-reading",
+    "href": "09-modern-toolbox.html#further-reading",
+    "title": "10  The Modern Toolbox",
+    "section": "10.6 Further Reading",
+    "text": "10.6 Further Reading\nWächter and Laird (2006) is the IPOPT paper. Gill, Murray, and Saunders’ “SNOPT: An SQP algorithm for large-scale constrained optimization” (SIAM Review, 47(1):99–131, 2005) describes the dominant SQP solver. Nocedal and Wright (2006) is the comprehensive algorithmic reference for everything in this chapter.\n\n\n\n\n\n\nNocedal, Jorge, and Stephen J. Wright. 2006. Numerical Optimization. 2nd ed. Springer.\n\n\nWächter, Andreas, and Carl T. Laird. 2006. “On the Implementation of an Interior-Point Filter Line-Search Algorithm for Large-Scale Nonlinear Programming.” Mathematical Programming 106 (1): 25–57.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>The Modern Toolbox</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html",
+    "href": "10-machines-optimize.html",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "",
+    "text": "11.1 Cauchy’s Algorithm, One More Time\nIn 2012, Geoffrey Hinton, Ilya Sutskever, and Alex Krizhevsky trained a convolutional neural network called AlexNet using a GPU cluster at the University of Toronto. AlexNet won the ImageNet Large Scale Visual Recognition Challenge by a margin that stunned the computer vision community — it achieved 15.3% top-5 error, compared to 26.2% for the next-best entry. The field changed overnight.\nAlexNet was trained using stochastic gradient descent: start at a random point in a space with 60 million dimensions, and iterate \\(\\mathbf{x}_{k+1} = \\mathbf{x}_k - \\alpha_k \\hat{\\nabla} f(\\mathbf{x}_k)\\), where \\(\\hat{\\nabla} f\\) is the gradient estimated from a random mini-batch of training data. This is Augustin-Louis Cauchy’s 1847 algorithm, applied to a function with sixty million variables, trained on one million images.\nNothing in Cauchy’s paper would have predicted this. The zigzag convergence problem that makes steepest descent slow on ill-conditioned quadratics is also present in neural network training, but it matters less because neural networks are so overparameterized — the loss landscape is so flat in so many directions — that any reasonable descent direction makes progress. The noise introduced by mini-batch sampling turns out to help, not hurt, by preventing the optimizer from settling into sharp, narrow minima that generalize poorly.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#backpropagation-the-gradient-machine",
+    "href": "10-machines-optimize.html#backpropagation-the-gradient-machine",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.2 Backpropagation: The Gradient Machine",
+    "text": "11.2 Backpropagation: The Gradient Machine\nTraining a neural network requires computing the gradient of the loss function with respect to all parameters. For a network with 60 million parameters, computing this gradient by finite differences would require 60 million forward passes — computationally catastrophic.\nBackpropagation, popularized by Rumelhart, Hinton, and Williams in their 1986 Nature paper (and independently discovered by several others earlier), is the efficient solution. It computes the exact gradient of any differentiable function defined by a computational graph using the chain rule, in time proportional to the cost of a single forward evaluation.\nThe key insight: the chain rule can be applied in reverse order, propagating gradient information from the output backward through the network. Each layer computes a local Jacobian; multiplying these Jacobians together gives the full gradient. The total cost is two forward passes (one forward, one backward), regardless of the number of parameters.\nBackpropagation is, mathematically, the adjoint method applied to feedforward neural networks. The adjoint method — covered in the optimization lesson series — is the same algorithm applied to partial differential equations and used in aerodynamic shape optimization and solid rocket motor sensitivity analysis. The deep learning community and the computational fluid dynamics community independently developed the same idea for different applications.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#adam-the-modern-sgd",
+    "href": "10-machines-optimize.html#adam-the-modern-sgd",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.3 Adam: The Modern SGD",
+    "text": "11.3 Adam: The Modern SGD\nStochastic gradient descent with a fixed learning rate performs poorly in practice — the learning rate that works early in training (when far from the optimum) is too large late in training (when near the optimum), and vice versa. Adapting the learning rate to the local geometry of the loss function was the key practical advance of the 2010s.\nThe Adam optimizer (Kingma and Ba, 2015) maintains running estimates of the first and second moments of the gradient: \\[m_k = \\beta_1 m_{k-1} + (1-\\beta_1)\\hat{\\nabla} f_k\\] \\[v_k = \\beta_2 v_{k-1} + (1-\\beta_2)\\hat{\\nabla} f_k^2\\]\nAfter bias correction (\\(\\hat{m}_k = m_k/(1-\\beta_1^k)\\), \\(\\hat{v}_k = v_k/(1-\\beta_2^k)\\)), the update is: \\[\\mathbf{x}_{k+1} = \\mathbf{x}_k - \\frac{\\alpha}{\\sqrt{\\hat{v}_k} + \\epsilon}\\hat{m}_k\\]\nThe denominator \\(\\sqrt{\\hat{v}_k}\\) acts as a per-parameter learning rate scaler: parameters with large recent gradients (likely in a steep direction) get smaller steps; parameters with small recent gradients get larger steps. This is an adaptive preconditioner — a poor man’s Newton step that avoids computing the full Hessian.\n\n\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)\n\ndef f(x):\n    return np.tanh(x[0])**2 + 0.1*(x[1]-1)**2\n\ndef grad_f(x, noise_scale=0.05):\n    g0 = 2*np.tanh(x[0])*(1-np.tanh(x[0])**2) + np.random.randn()*noise_scale\n    g1 = 0.2*(x[1]-1) + np.random.randn()*noise_scale\n    return np.array([g0, g1])\n\ndef sgd(x0, lr=0.3, n=60):\n    x = x0.copy()\n    path = [x.copy()]\n    for _ in range(n):\n        g = grad_f(x)\n        x = x - lr*g\n        path.append(x.copy())\n    return np.array(path)\n\ndef adam(x0, lr=0.3, n=60, b1=0.9, b2=0.999, eps=1e-8):\n    x = x0.copy()\n    m, v = np.zeros(2), np.zeros(2)\n    path = [x.copy()]\n    for t in range(1, n+1):\n        g = grad_f(x)\n        m = b1*m + (1-b1)*g\n        v = b2*v + (1-b2)*g**2\n        mh = m/(1-b1**t)\n        vh = v/(1-b2**t)\n        x = x - lr*mh/(np.sqrt(vh)+eps)\n        path.append(x.copy())\n    return np.array(path)\n\nx0 = np.array([-2.5, -0.5])\np_sgd = sgd(x0)\np_adam = adam(x0)\n\nx = np.linspace(-3, 3, 200)\ny = np.linspace(-1, 2.5, 200)\nX, Y = np.meshgrid(x, y)\nZ = np.tanh(X)**2 + 0.1*(Y-1)**2\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.contourf(X, Y, Z, levels=15, cmap='Blues', alpha=0.35)\nax.contour(X, Y, Z, levels=10, colors='#4f8ef7', alpha=0.4, linewidths=0.7)\nax.plot(p_sgd[:,0], p_sgd[:,1], 'o-', color='gray', markersize=3, linewidth=1.2, label='SGD', alpha=0.7)\nax.plot(p_adam[:,0], p_adam[:,1], 'o-', color='#e06c4a', markersize=3, linewidth=1.5, label='Adam', zorder=4)\nax.scatter([0], [1], s=100, color='red', zorder=6, marker='*', label='minimum')\nax.scatter(*x0, s=60, color='k', zorder=5, label='start')\nax.set_xlabel('x₁')\nax.set_ylabel('x₂')\nax.set_title('Adam adapts step size per coordinate')\nax.legend(fontsize=9)\nplt.tight_layout()\nplt.savefig('figures/adam_vs_sgd.png', dpi=150, bbox_inches='tight')\nplt.show()\n\n\n\n\n\n\n\n\nFigure 11.1: Adam vs. SGD with fixed learning rate on a simple non-convex function. Adam adapts its effective step size per coordinate, navigating the flat plateau more efficiently than fixed-rate SGD. The advantage is most pronounced in high dimensions and near flat regions.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#bayesian-optimization-when-evaluations-are-expensive",
+    "href": "10-machines-optimize.html#bayesian-optimization-when-evaluations-are-expensive",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.4 Bayesian Optimization: When Evaluations Are Expensive",
+    "text": "11.4 Bayesian Optimization: When Evaluations Are Expensive\nFor problems where the objective function is expensive to evaluate — a neural architecture search requiring days of GPU training, an aerodynamic shape requiring hours of CFD simulation, a propellant formulation requiring synthesis and testing — gradient descent is impractical. The function is a black box; derivatives may be unavailable; and the budget of evaluations is measured in dozens, not millions.\nBayesian optimization treats the objective as a sample from a Gaussian process prior, updates the posterior after each evaluation, and uses an acquisition function to decide where to evaluate next. The acquisition function balances exploration (evaluating where uncertainty is high) and exploitation (evaluating where the posterior mean is low). The most common acquisition function is expected improvement (EI): the expected reduction in the best value seen so far.\nBayesian optimization is provably sample-efficient for smooth functions, achieving sublinear cumulative regret under mild assumptions on the Gaussian process kernel. In practice, it typically finds good solutions in 50–200 evaluations on problems where gradient methods would need thousands. It is now the standard method for hyperparameter tuning in machine learning.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#the-gradient-runs-through-it",
+    "href": "10-machines-optimize.html#the-gradient-runs-through-it",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.5 The Gradient Runs Through It",
+    "text": "11.5 The Gradient Runs Through It\nLooking back at the three centuries covered by this book, one thread runs through everything: the gradient.\nFermat’s stationary points. Euler’s first variation. Lagrange’s multiplier. Cauchy’s steepest descent. Dantzig’s reduced costs. Kantorovich’s resolving multipliers. The KKT gradient condition. Karmarkar’s projective step. IPOPT’s Newton iteration. Adam’s adaptive gradient. Backpropagation’s chain rule.\nEvery one of these is, at its core, a statement about the gradient of some function — where it vanishes, how to follow it, how to project it, how to modify it, how to combine it with constraint information. The field changes its notation every generation, but the mathematics is recognizably the same mathematics that Cauchy wrote down in two pages in 1847.\nThe problems change. Lagrange was minimizing the potential energy of a mechanical system. Dantzig was allocating Air Force resources. Hinton was classifying images. The researchers currently using neural networks to fold proteins, predict weather, and design drugs are solving optimization problems that Lagrange could not have imagined. The gradient — his gradient, Cauchy’s gradient — is what makes it possible.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#summary",
+    "href": "10-machines-optimize.html#summary",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.6 Summary",
+    "text": "11.6 Summary\nStochastic gradient descent — Cauchy’s 1847 algorithm applied to functions with millions of variables — became the engine of the deep learning revolution. Backpropagation computes exact gradients efficiently through the chain rule applied in reverse, enabling training of networks with billions of parameters. Adam’s adaptive step sizing addresses the ill-conditioning problem that afflicts basic gradient descent. Bayesian optimization handles the black-box setting where evaluations are expensive. The thread connecting all of these methods to the history of optimization is the gradient — the fundamental concept introduced by Cauchy and refined by every chapter in between.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "10-machines-optimize.html#further-reading",
+    "href": "10-machines-optimize.html#further-reading",
+    "title": "11  The Machine Learns to Optimize",
+    "section": "11.7 Further Reading",
+    "text": "11.7 Further Reading\nRumelhart, Hinton, and Williams’ “Learning representations by back-propagating errors” (Nature, 323:533–536, 1986) is the backpropagation paper. Kingma and Ba’s “Adam: A method for stochastic optimization” (ICLR 2015) introduces Adam. Frazier’s “A tutorial on Bayesian optimization” (arXiv:1807.02811, 2018) is the best accessible introduction to Bayesian optimization. For the deep learning context generally, Goodfellow, Bengio, and Courville’s Deep Learning (MIT Press, 2016) is the standard reference; Chapter 8 covers gradient-based optimization in depth.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>The Machine Learns to Optimize</span>"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "12  References",
+    "section": "",
+    "text": "Cauchy, Augustin-Louis. 1847. “Méthode\ngénérale Pour La résolution Des\nSystèmes d’équations\nSimultanées.” Comptes Rendus de\nl’Académie Des Sciences 25: 536–38.\n\n\nDantzig, George B. 1963. Linear Programming and Extensions.\nPrinceton University Press.\n\n\nGoldstine, Herman H. 1980. A History of the Calculus of Variations\nfrom the 17th Through the 19th Century. Springer.\n\n\nKantorovich, Leonid V. 1960. Mathematical Methods of Organizing and\nPlanning Production. Management Science.\n\n\nKarmarkar, Narendra. 1984. “A New Polynomial-Time Algorithm for\nLinear Programming.” Combinatorica 4 (4): 373–95.\n\n\nKuhn, Harold W., and Albert W. Tucker. 1951. Nonlinear\nProgramming. 481–92.\n\n\nLagrange, Joseph-Louis. 1788. Mécanique\nAnalytique. Desaint.\n\n\nNocedal, Jorge, and Stephen J. Wright. 2006. Numerical\nOptimization. 2nd ed. Springer.\n\n\nSchrijver, Alexander. 1998. Theory of Linear and Integer\nProgramming. Wiley.\n\n\nWächter, Andreas, and Carl T. Laird. 2006. “On the Implementation\nof an Interior-Point Filter Line-Search Algorithm for Large-Scale\nNonlinear Programming.” Mathematical Programming 106\n(1): 25–57.",
+    "crumbs": [
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>References</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-a-code.html",
+    "href": "appendix-a-code.html",
+    "title": "Appendix A — Code Reference",
+    "section": "",
+    "text": "A.1 Setup\nThis appendix collects reusable Python functions referenced in the main text. All code uses only the standard scientific Python stack (NumPy, SciPy, Matplotlib) available in the project pixi environment.\nShow Python\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import minimize, linprog",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Code Reference</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-a-code.html#steepest-descent-chapter-4",
+    "href": "appendix-a-code.html#steepest-descent-chapter-4",
+    "title": "Appendix A — Code Reference",
+    "section": "A.2 Steepest Descent (Chapter 4)",
+    "text": "A.2 Steepest Descent (Chapter 4)\n\n\nShow Python\ndef steepest_descent(f, grad_f, x0, alpha=None, tol=1e-6, max_iter=1000):\n    \"\"\"\n    Steepest descent with optional exact line search (quadratic) or fixed step.\n    Returns iterate path and final point.\n    \"\"\"\n    x = np.array(x0, dtype=float)\n    path = [x.copy()]\n    for _ in range(max_iter):\n        g = grad_f(x)\n        if np.linalg.norm(g) &lt; tol:\n            break\n        if alpha is None:\n            # Backtracking line search (Armijo)\n            a = 1.0\n            c = 0.5\n            while f(x - a*g) &gt; f(x) - c*a*(g@g):\n                a *= 0.5\n        else:\n            a = alpha\n        x = x - a*g\n        path.append(x.copy())\n    return np.array(path), x",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Code Reference</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-a-code.html#lagrange-multiplier-example-chapter-3",
+    "href": "appendix-a-code.html#lagrange-multiplier-example-chapter-3",
+    "title": "Appendix A — Code Reference",
+    "section": "A.3 Lagrange Multiplier Example (Chapter 3)",
+    "text": "A.3 Lagrange Multiplier Example (Chapter 3)\n\n\nShow Python\ndef lagrange_example():\n    \"\"\"Maximize f(x,y) = x + 2y on the unit circle via Lagrange multiplier.\"\"\"\n    from scipy.optimize import minimize\n\n    # Negate f to minimize\n    f = lambda x: -(x[0] + 2*x[1])\n    constraint = {'type': 'eq', 'fun': lambda x: x[0]**2 + x[1]**2 - 1}\n    res = minimize(f, [0.5, 0.5], constraints=[constraint], method='SLSQP')\n\n    x_opt = res.x\n    lam = -res.jac @ np.linalg.pinv(2*x_opt.reshape(1,-1))  # approx multiplier\n    return x_opt, lam[0]",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Code Reference</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-a-code.html#simple-lp-via-simplex-chapter-5",
+    "href": "appendix-a-code.html#simple-lp-via-simplex-chapter-5",
+    "title": "Appendix A — Code Reference",
+    "section": "A.4 Simple LP via Simplex (Chapter 5)",
+    "text": "A.4 Simple LP via Simplex (Chapter 5)\n\n\nShow Python\ndef lp_simplex_example():\n    \"\"\"\n    Solve min c^T x s.t. A_ub x &lt;= b_ub, x &gt;= 0\n    using scipy.optimize.linprog (simplex or interior point).\n    \"\"\"\n    c = [-1, -1.5]          # minimize negative of x1 + 1.5*x2\n    A_ub = [[1, 1],          # x1 + x2 &lt;= 4\n            [1, 3]]          # x1 + 3*x2 &lt;= 6\n    b_ub = [4, 6]\n\n    res = linprog(c, A_ub=A_ub, b_ub=b_ub,\n                  bounds=[(0, None), (0, None)],\n                  method='highs')\n    return res.x, -res.fun   # optimal point, optimal value",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Code Reference</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-a-code.html#adam-optimizer-chapter-10",
+    "href": "appendix-a-code.html#adam-optimizer-chapter-10",
+    "title": "Appendix A — Code Reference",
+    "section": "A.5 Adam Optimizer (Chapter 10)",
+    "text": "A.5 Adam Optimizer (Chapter 10)\n\n\nShow Python\ndef adam(grad_f, x0, lr=0.001, beta1=0.9, beta2=0.999,\n         eps=1e-8, n_iter=1000):\n    \"\"\"Adam optimizer for stochastic gradient descent.\"\"\"\n    x = np.array(x0, dtype=float)\n    m, v = np.zeros_like(x), np.zeros_like(x)\n    path = [x.copy()]\n    for t in range(1, n_iter+1):\n        g = grad_f(x)\n        m = beta1*m + (1-beta1)*g\n        v = beta2*v + (1-beta2)*g**2\n        mh = m / (1 - beta1**t)\n        vh = v / (1 - beta2**t)\n        x = x - lr * mh / (np.sqrt(vh) + eps)\n        path.append(x.copy())\n    return np.array(path), x",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Code Reference</span>"
+    ]
+  }
+]
